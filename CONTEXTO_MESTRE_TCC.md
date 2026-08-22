@@ -1,0 +1,1205 @@
+# TCC — Sistema Inteligente de Detecção de Sonolência e Fadiga
+
+> **Documento mestre de contexto do projeto**
+>
+> Este arquivo é a fonte principal de contexto para desenvolvimento, arquitetura, documentação e discussões relacionadas ao TCC.
+>
+> **Regra:** antes de propor alterações técnicas ou continuar o desenvolvimento, leia este documento. Ao final de decisões relevantes, atualize as seções correspondentes.
+>
+> **Última atualização:** 22/08/2026
+
+---
+
+# 1. Objetivo do projeto
+
+Desenvolver um sistema capaz de identificar sinais de **sonolência, fadiga e perda de atenção do motorista em tempo real**, utilizando visão computacional e inteligência artificial.
+
+O sistema deverá analisar o motorista por meio de uma câmera e identificar comportamentos relevantes, como:
+
+* fechamento prolongado dos olhos;
+* microsono;
+* frequência/duração do fechamento ocular;
+* bocejos;
+* possível diferenciação entre bocejo e fala;
+* desvio de atenção;
+* posição/orientação da cabeça;
+* outros indicadores de fadiga que sejam tecnicamente justificáveis.
+
+Quando uma situação de risco for identificada, o sistema deverá gerar um alerta.
+
+Além da detecção local, os eventos poderão ser enviados para uma API e armazenados para posterior análise.
+
+---
+
+# 2. Escopo conceitual
+
+O projeto possui quatro grandes componentes:
+
+```text
+CAPTURA
+   ↓
+VISÃO COMPUTACIONAL / IA
+   ↓
+MOTOR DE DECISÃO
+   ↓
+┌─────────────────┬──────────────────┐
+│                 │                  │
+ALERTA          API/BD            DASHBOARD
+│
+↓
+ESP32 / hardware
+```
+
+O sistema não deve ser tratado apenas como "um YOLO detectando olhos".
+
+A proposta é construir um **pipeline de monitoramento de fadiga**, no qual diferentes sinais são interpretados ao longo do tempo para determinar o nível de risco.
+
+---
+
+# 3. Arquitetura atual
+
+## 3.1 Captura
+
+Na primeira versão, será utilizada:
+
+**câmera integrada do notebook**
+
+A câmera será acessada pela aplicação utilizando OpenCV.
+
+Exemplo conceitual:
+
+```python
+camera = cv2.VideoCapture(0)
+```
+
+Não é necessário comprar webcam externa inicialmente.
+
+---
+
+## 3.2 Processamento
+
+O processamento principal será executado no:
+
+**notebook/computador**
+
+O ESP32 NÃO será responsável por executar o modelo principal de visão computacional.
+
+Pipeline previsto:
+
+```text
+Câmera
+   ↓
+OpenCV
+   ↓
+Detecção / YOLO
+   ↓
+Landmarks / características faciais
+   ↓
+Análise temporal
+   ↓
+Motor de decisão
+   ↓
+Nível de fadiga
+```
+
+---
+
+# 4. Tecnologias previstas
+
+## Visão computacional
+
+* Python
+* OpenCV
+* YOLO
+* MediaPipe e/ou solução equivalente para landmarks faciais
+
+A utilização definitiva de cada tecnologia deverá ser validada experimentalmente.
+
+Não adicionar bibliotecas apenas por conveniência.
+
+Toda dependência deve possuir função clara dentro da arquitetura.
+
+---
+
+## Machine Learning / IA
+
+YOLO poderá ser utilizado para detecção/classificação dos estados relevantes.
+
+Exemplos:
+
+```text
+olho_aberto
+olho_fechado
+bocejo
+```
+
+Entretanto, YOLO não necessariamente será responsável por toda a lógica de fadiga.
+
+Landmarks faciais e algoritmos temporais poderão complementar a detecção.
+
+---
+
+## Backend
+
+Tecnologia definitiva ainda deverá ser validada.
+
+Responsabilidades previstas:
+
+* receber eventos;
+* validar dados;
+* persistir eventos;
+* disponibilizar consultas;
+* fornecer dados ao dashboard.
+
+---
+
+## Banco de dados
+
+Banco inicialmente previsto:
+
+**PostgreSQL**
+
+Deverá armazenar eventos relevantes, e não necessariamente cada frame processado.
+
+---
+
+## Hardware
+
+Hardware adquirido:
+
+**ESP32 DevKit / ESP32 ESP-32S — kit de desenvolvimento**
+
+O ESP32 será utilizado inicialmente como **atuador/controlador IoT**, e não como processador do YOLO.
+
+Possíveis componentes:
+
+* LEDs;
+* buzzer;
+* motor vibratório;
+* display OLED;
+* outros dispositivos de alerta.
+
+---
+
+# 5. Arquitetura ESP32
+
+Fluxo inicial:
+
+```text
+NOTEBOOK
+
+Câmera integrada
+       ↓
+OpenCV
+       ↓
+YOLO / landmarks
+       ↓
+Motor de decisão
+       ↓
+NORMAL / ATENÇÃO / PERIGO
+       ↓
+Comunicação serial USB
+       ↓
+
+ESP32
+
+       ↓
+┌──────────┬───────────┬─────────────┐
+│          │           │             │
+LED      BUZZER     VIBRAÇÃO      DISPLAY
+```
+
+Inicialmente, a comunicação poderá ser realizada via:
+
+**USB + Serial**
+
+Exemplo conceitual:
+
+```text
+NORMAL
+FADIGA
+PERIGO
+```
+
+Posteriormente poderá ser avaliada comunicação por Wi-Fi.
+
+---
+
+# 6. ESP32-CAM
+
+Foi discutida a possibilidade de utilização futura de uma ESP32-CAM.
+
+Ela NÃO é necessária para o primeiro MVP.
+
+A arquitetura atual utilizará a câmera do notebook.
+
+Caso seja adicionada posteriormente:
+
+```text
+ESP32-CAM
+     ↓
+captura/transmissão
+     ↓
+Notebook / Edge Device
+     ↓
+IA
+     ↓
+ESP32
+     ↓
+alertas
+```
+
+O ESP32 atualmente adquirido continuará sendo útil para controle dos atuadores.
+
+Não trocar o ESP32 DevKit por ESP32-CAM sem existir uma necessidade arquitetural comprovada.
+
+---
+
+# 7. Possível evolução para Edge AI
+
+Uma versão futura poderá substituir o notebook por hardware dedicado.
+
+Possibilidades a serem estudadas:
+
+* Raspberry Pi;
+* NVIDIA Jetson;
+* mini PC;
+* outro dispositivo Edge AI.
+
+Arquitetura:
+
+```text
+Câmera
+   ↓
+Edge Device
+   ↓
+Modelo de IA
+   ↓
+Motor de decisão
+   ↓
+ESP32
+   ↓
+Alertas
+```
+
+Isso aproximaria o protótipo de uma implementação embarcada automotiva.
+
+Não faz parte obrigatoriamente do MVP.
+
+---
+
+# 8. Estados de fadiga
+
+Ainda deverão ser validados experimentalmente.
+
+Modelo conceitual inicial:
+
+### Nível 0 — Normal
+
+Motorista atento.
+
+Possível resposta:
+
+```text
+LED verde
+```
+
+### Nível 1 — Atenção
+
+Primeiros sinais de fadiga.
+
+Possíveis indicadores:
+
+* piscadas prolongadas;
+* aumento da frequência de fechamento ocular;
+* bocejo;
+* desvio de atenção.
+
+Possível resposta:
+
+```text
+LED amarelo
+```
+
+### Nível 2 — Perigo
+
+Indícios fortes de sonolência ou microsono.
+
+Possível resposta:
+
+```text
+LED vermelho
+BUZZER
+VIBRAÇÃO
+```
+
+Os thresholds NÃO devem ser definidos arbitrariamente.
+
+Devem possuir justificativa bibliográfica e/ou experimental.
+
+---
+
+# 9. Microsono
+
+Requisito atualmente considerado:
+
+**fechamento ocular > 1500 ms**
+
+deverá ser tratado como possível evento crítico de microsono.
+
+Meta de resposta após confirmação do evento:
+
+**≤ 100 ms**
+
+Esse requisito deverá ser validado durante os experimentos.
+
+---
+
+# 10. Requisitos de desempenho
+
+Meta inicial do pipeline:
+
+**FPS ≥ 30**
+
+Consequentemente, temos como referência aproximada:
+
+```text
+1000 ms / 30 FPS ≈ 33,3 ms/frame
+```
+
+Meta:
+
+**latência de processamento próxima ou inferior a 33 ms por frame**, quando aplicável à definição adotada de latência.
+
+IMPORTANTE:
+
+FPS e latência não são exatamente a mesma métrica.
+
+Devem ser medidos separadamente no TCC.
+
+---
+
+# 11. Métricas do modelo
+
+O trabalho não poderá afirmar que o modelo "funciona bem" apenas por observação visual.
+
+Devem existir métricas quantitativas.
+
+Para YOLO, considerar:
+
+* Precision;
+* Recall;
+* F1-score;
+* mAP@0.5;
+* mAP@0.5:0.95;
+* matriz de confusão.
+
+Também deverão ser analisados:
+
+* FPS;
+* latência média;
+* P95/P99 de latência, se relevante;
+* consumo computacional;
+* falsos positivos;
+* falsos negativos.
+
+---
+
+# 12. Landmarks faciais
+
+Caso sejam utilizados landmarks, a meta inicial considerada é:
+
+**≥ 90% de desempenho/confiabilidade na condição de teste definida.**
+
+Essa métrica precisa ser formalizada.
+
+Não escrever simplesmente "90% de precisão dos landmarks" sem definir:
+
+* o que está sendo medido;
+* dataset;
+* ground truth;
+* condições de iluminação;
+* distância;
+* posição da cabeça.
+
+---
+
+# 13. Bocejo versus fala
+
+Um desafio importante é evitar:
+
+```text
+motorista falando
+        ↓
+boca aberta
+        ↓
+falso bocejo
+```
+
+O algoritmo não deverá considerar simplesmente:
+
+```text
+boca aberta = bocejo
+```
+
+Devem ser considerados fatores temporais e/ou características adicionais.
+
+Exemplos:
+
+* duração;
+* amplitude;
+* sequência temporal;
+* frequência;
+* combinação com olhos e cabeça.
+
+A solução definitiva deverá ser determinada experimentalmente.
+
+---
+
+# 14. Desvio de atenção
+
+O sistema poderá detectar quando o motorista permanece olhando para fora da região considerada segura.
+
+Possíveis sinais:
+
+* rotação da cabeça;
+* landmarks;
+* orientação facial;
+* direção aproximada do olhar.
+
+Não confundir movimentos rápidos e naturais com distração.
+
+Será necessário considerar duração temporal.
+
+---
+
+# 15. Motor de decisão
+
+O nível de fadiga NÃO deverá depender obrigatoriamente de uma única detecção.
+
+Exemplo conceitual:
+
+```text
+olhos fechados
++
+tempo
++
+bocejos
++
+orientação da cabeça
++
+histórico recente
+        ↓
+MOTOR DE DECISÃO
+        ↓
+nível de fadiga
+```
+
+Esse componente deverá possuir regras claras, testáveis e documentadas.
+
+Evitar uma sequência extensa de `if/else` sem modelagem ou justificativa.
+
+---
+
+# 16. API
+
+Endpoints inicialmente definidos:
+
+```http
+POST /api/v1/eventos
+```
+
+Resposta esperada:
+
+```http
+201 Created
+```
+
+Consulta individual:
+
+```http
+GET /api/v1/eventos/{id}
+```
+
+Resposta esperada:
+
+```http
+200 OK
+```
+
+A API deverá utilizar versionamento.
+
+Outros endpoints poderão ser adicionados conforme os requisitos do dashboard forem definidos.
+
+---
+
+# 17. Eventos
+
+Exemplo conceitual de evento:
+
+```json
+{
+  "tipo": "MICROSONO",
+  "nivel": "PERIGO",
+  "duracaoMs": 1830,
+  "confianca": 0.94,
+  "timestamp": "..."
+}
+```
+
+O schema definitivo ainda deverá ser definido.
+
+Evitar armazenar informações sem utilidade analítica.
+
+---
+
+# 18. Dashboard
+
+O painel deverá permitir visualizar informações como:
+
+* alertas;
+* eventos de fadiga;
+* quantidade por período;
+* motorista;
+* horário;
+* nível de risco;
+* status da frota, caso esse conceito permaneça no escopo.
+
+O dashboard deve responder perguntas úteis, não existir apenas como elemento visual.
+
+---
+
+# 19. Banco de dados e desempenho
+
+Deverão ser avaliados:
+
+* modelagem;
+* índices;
+* volume de eventos;
+* consultas utilizadas pelo dashboard;
+* paginação;
+* retenção de dados;
+* concorrência;
+* testes de carga.
+
+Evitar:
+
+* `SELECT *` desnecessário;
+* consultas N+1;
+* ausência de índices em filtros recorrentes;
+* armazenar frames continuamente sem justificativa;
+* polling excessivo.
+
+---
+
+# 20. Segurança
+
+Mesmo sendo um TCC, aplicar práticas reais de engenharia.
+
+Considerar:
+
+* validação de entrada;
+* autenticação/autorização caso necessária;
+* secrets fora do código;
+* `.env`;
+* `.gitignore`;
+* sanitização;
+* tratamento de erros;
+* logging;
+* CORS restritivo quando aplicável;
+* dependências atualizadas;
+* princípio do menor privilégio.
+
+Nunca colocar no Git:
+
+```text
+senhas
+tokens
+connection strings
+API keys
+```
+
+---
+
+# 21. Privacidade
+
+O projeto processa imagens de pessoas.
+
+Portanto, privacidade deve ser considerada desde a arquitetura.
+
+Preferência:
+
+**processar vídeo localmente e transmitir somente eventos.**
+
+Exemplo:
+
+```text
+ERRADO/EVITAR
+
+Vídeo contínuo
+    ↓
+Servidor
+
+
+PREFERÍVEL
+
+Vídeo
+ ↓
+processamento local
+ ↓
+evento
+ ↓
+API
+```
+
+Armazenamento de imagens deverá existir apenas se houver justificativa acadêmica/técnica.
+
+---
+
+# 22. Organização de código
+
+O projeto deve evitar estrutura de "vibe coding".
+
+Princípios:
+
+* separação de responsabilidades;
+* módulos pequenos;
+* nomes claros;
+* configuração externa;
+* tipagem quando possível;
+* tratamento consistente de erros;
+* logging estruturado;
+* testes;
+* documentação das decisões arquiteturais.
+
+Não criar abstrações desnecessárias apenas para parecer sofisticado.
+
+---
+
+# 23. Princípios de desenvolvimento
+
+Toda implementação deve responder:
+
+1. Qual problema resolve?
+2. Por que essa tecnologia foi escolhida?
+3. Existe alternativa mais simples?
+4. Como será testada?
+5. Como será medida?
+6. Qual impacto no desempenho?
+7. Qual impacto na arquitetura?
+8. Existe referência científica/técnica para a decisão?
+
+---
+
+# 24. Regra contra código gerado sem critério
+
+Código produzido com auxílio de IA deve ser tratado como código não revisado.
+
+Antes de incorporar:
+
+* entender;
+* revisar;
+* executar;
+* testar;
+* medir;
+* refatorar quando necessário.
+
+Nunca inserir código no projeto apenas porque "funcionou".
+
+Deve ser possível explicar o funcionamento durante a banca.
+
+---
+
+# 25. Evidência científica
+
+Afirmações importantes deverão possuir referências.
+
+Principalmente:
+
+* definição de fadiga;
+* definição de microsono;
+* EAR;
+* PERCLOS;
+* duração de piscadas;
+* características de bocejo;
+* relação entre sinais faciais e sonolência;
+* métricas de visão computacional;
+* Edge AI;
+* desempenho do YOLO.
+
+Preferir:
+
+1. artigos científicos;
+2. IEEE;
+3. ACM;
+4. Springer;
+5. ScienceDirect;
+6. documentação oficial;
+7. trabalhos acadêmicos relevantes.
+
+Blogs deverão ser usados apenas como material complementar.
+
+---
+
+# 26. Feedback acadêmico já recebido
+
+Um ponto crítico identificado anteriormente é a necessidade de apresentar **resultados empíricos**.
+
+O trabalho precisa demonstrar resultados mensuráveis relacionados a:
+
+* desempenho do YOLO;
+* métricas do modelo;
+* latência;
+* Edge AI;
+* testes;
+* desempenho do banco/API.
+
+Não deixar avaliação experimental somente para o final do projeto.
+
+---
+
+# 27. Estratégia de experimentação
+
+Cada evolução importante deverá produzir evidência.
+
+Exemplo:
+
+```text
+Experimento 01
+Modelo: YOLO ...
+Hardware: ...
+Dataset: ...
+Resolução: ...
+Frames analisados: ...
+FPS médio: ...
+Latência média: ...
+mAP@0.5: ...
+Precision: ...
+Recall: ...
+Conclusão: ...
+```
+
+Manter histórico dos experimentos.
+
+Isso facilitará enormemente a escrita do TCC.
+
+---
+
+# 28. MVP 1
+
+Primeiro objetivo funcional:
+
+```text
+Câmera do notebook
+        ↓
+detecção simples
+        ↓
+identificar olhos fechados
+        ↓
+medir duração
+        ↓
+classificar situação
+        ↓
+enviar comando Serial
+        ↓
+ESP32
+        ↓
+acionar LED/buzzer
+```
+
+O objetivo do MVP não é atingir imediatamente toda a precisão final.
+
+É validar o pipeline ponta a ponta.
+
+---
+
+# 29. MVP 2
+
+Adicionar:
+
+* landmarks;
+* melhor análise ocular;
+* bocejo;
+* análise temporal;
+* níveis de fadiga.
+
+---
+
+# 30. MVP 3
+
+Adicionar:
+
+* API;
+* PostgreSQL;
+* persistência de eventos;
+* dashboard;
+* métricas.
+
+---
+
+# 31. MVP 4
+
+Otimização e avaliação:
+
+* benchmark;
+* FPS;
+* latência;
+* precisão;
+* recall;
+* mAP;
+* testes de carga;
+* análise de falsos positivos;
+* análise de falsos negativos.
+
+---
+
+# 32. Roadmap conceitual
+
+```text
+[1] Webcam funcionando
+        ↓
+[2] Detecção facial
+        ↓
+[3] Olhos
+        ↓
+[4] Tempo de fechamento
+        ↓
+[5] ESP32
+        ↓
+[6] Buzzer/LED
+        ↓
+[7] Bocejo
+        ↓
+[8] Atenção/cabeça
+        ↓
+[9] Motor de fadiga
+        ↓
+[10] API
+        ↓
+[11] PostgreSQL
+        ↓
+[12] Dashboard
+        ↓
+[13] Testes
+        ↓
+[14] Benchmark
+        ↓
+[15] Resultados acadêmicos
+```
+
+---
+
+# 33. Decisões tomadas
+
+## DEC-001 — Câmera inicial
+
+**Decisão:** utilizar câmera integrada do notebook.
+
+**Motivo:** reduz complexidade e custo e permite desenvolver a visão computacional diretamente no ambiente onde o modelo será executado.
+
+---
+
+## DEC-002 — ESP32
+
+**Decisão:** utilizar ESP32 DevKit.
+
+**Responsabilidade:** atuação física/IoT.
+
+Não executar inicialmente o modelo principal de visão computacional nele.
+
+---
+
+## DEC-003 — ESP32-CAM
+
+**Decisão atual:** não comprar/substituir o ESP32 DevKit por ESP32-CAM neste momento.
+
+Pode ser adicionada futuramente caso exista necessidade de câmera remota/embarcada.
+
+---
+
+## DEC-004 — Processamento
+
+**Decisão:** processamento inicial no notebook.
+
+Uma implementação Edge dedicada poderá ser estudada posteriormente.
+
+---
+
+## DEC-005 — Comunicação ESP32
+
+**Decisão inicial:** comunicação Serial via USB.
+
+Wi-Fi poderá ser implementado posteriormente.
+
+---
+
+# 34. Hardware atual
+
+## Adquirido
+
+* ESP32 DevKit / ESP32 ESP-32S;
+* kit de prototipagem associado.
+
+## Já disponível
+
+* notebook;
+* câmera integrada do notebook.
+
+## Possíveis aquisições futuras
+
+* buzzer ativo;
+* LEDs adicionais;
+* resistores;
+* motor vibratório;
+* transistor/MOSFET adequado para acionamento;
+* diodo de proteção quando necessário;
+* display OLED;
+* fonte externa, caso necessária.
+
+Não ligar cargas de corrente elevada diretamente aos GPIOs do ESP32.
+
+---
+
+# 35. Pendências técnicas atuais
+
+* [ ] Receber ESP32.
+* [ ] Identificar modelo exato da placa.
+* [ ] Configurar ambiente de desenvolvimento.
+* [ ] Testar upload de firmware.
+* [ ] Fazer Blink.
+* [ ] Testar comunicação Serial.
+* [ ] Acessar câmera do notebook pelo OpenCV.
+* [ ] Criar primeira detecção.
+* [ ] Integrar Python → ESP32.
+* [ ] Acionar LED pelo resultado da detecção.
+* [ ] Adicionar buzzer.
+* [ ] Definir dataset.
+* [ ] Definir estratégia YOLO.
+* [ ] Definir estratégia de landmarks.
+* [ ] Formalizar algoritmo de fadiga.
+* [ ] Definir arquitetura do backend.
+* [ ] Definir schema do PostgreSQL.
+* [ ] Definir dashboard.
+* [ ] Criar metodologia de benchmark.
+
+---
+
+# 36. Questões em aberto
+
+Ainda precisamos responder:
+
+### IA
+
+Qual versão/modelo YOLO oferece melhor equilíbrio entre precisão e FPS?
+
+### Dataset
+
+Usaremos dataset público, dataset próprio ou combinação?
+
+### Landmarks
+
+MediaPipe será suficiente ou outra solução será necessária?
+
+### Bocejo
+
+Qual estratégia permitirá diferenciar fala de bocejo?
+
+### PERCLOS
+
+Será utilizado?
+
+### Motor de fadiga
+
+Será baseado em regras, score ponderado ou outra estratégia?
+
+### Backend
+
+Qual framework será utilizado?
+
+### Frontend
+
+Qual tecnologia será utilizada no dashboard?
+
+### Edge
+
+Será necessário demonstrar execução fora do notebook?
+
+---
+
+# 37. Registro de experimentos
+
+Manter esta estrutura:
+
+## EXP-XXX — Nome
+
+**Data:**
+
+**Objetivo:**
+
+**Hipótese:**
+
+**Configuração:**
+
+**Hardware:**
+
+**Software/modelo:**
+
+**Dataset:**
+
+**Resultado:**
+
+**Métricas:**
+
+**Problemas encontrados:**
+
+**Conclusão:**
+
+**Decisão resultante:**
+
+---
+
+# 38. Registro de decisões
+
+Toda decisão arquitetural relevante deverá ser registrada como:
+
+```text
+DEC-XXX
+```
+
+Estrutura:
+
+**Problema**
+
+O que precisava ser decidido?
+
+**Alternativas**
+
+Quais opções foram consideradas?
+
+**Decisão**
+
+Qual opção foi escolhida?
+
+**Justificativa**
+
+Por quê?
+
+**Consequências**
+
+O que ganhamos/perdemos?
+
+---
+
+# 39. Instruções para uma nova conversa com IA
+
+Ao iniciar uma nova conversa, utilizar este documento como contexto e informar:
+
+> Você será meu apoio técnico no desenvolvimento deste TCC.
+>
+> Leia integralmente o CONTEXTO_MESTRE_TCC.md antes de responder.
+>
+> Considere as decisões registradas como o estado atual do projeto.
+>
+> Não altere uma decisão arquitetural silenciosamente.
+>
+> Caso recomende alterar uma decisão existente, informe:
+>
+> 1. decisão atual;
+> 2. problema encontrado;
+> 3. nova proposta;
+> 4. vantagens;
+> 5. desvantagens;
+> 6. impacto no projeto.
+>
+> Diferencie claramente:
+>
+> * o que já está implementado;
+> * o que foi decidido;
+> * o que é apenas proposta;
+> * o que ainda precisa ser validado.
+>
+> Não invente resultados, benchmarks, referências ou implementações.
+>
+> Para informações técnicas que possam ter mudado, consulte documentação atualizada.
+>
+> Priorize documentação oficial e literatura científica.
+>
+> Não gere grandes quantidades de código sem antes entender a arquitetura existente.
+>
+> Ao escrever código:
+>
+> * mantenha separação de responsabilidades;
+> * evite duplicação;
+> * considere desempenho;
+> * considere segurança;
+> * considere testabilidade;
+> * explique decisões não triviais;
+> * evite abstrações desnecessárias.
+>
+> Não aceite soluções simplesmente porque funcionam.
+>
+> Questione decisões tecnicamente fracas.
+>
+> O projeto deve ter qualidade suficiente para que cada decisão possa ser defendida perante uma banca acadêmica.
+>
+> Quando uma nova decisão importante for tomada, indique exatamente qual seção deste documento deve ser atualizada.
+
+---
+
+# 40. Regra de continuidade
+
+Ao final de cada sessão relevante de desenvolvimento, atualizar pelo menos:
+
+```text
+Última atualização
+Decisões tomadas
+Hardware atual
+Pendências
+Experimentos
+Arquitetura, se alterada
+```
+
+O objetivo é permitir que qualquer nova conversa consiga reconstruir o estado do projeto apenas lendo este arquivo.
+
+---
+
+# 41. Estado atual resumido
+
+Neste momento:
+
+```text
+TCC
+│
+├── Objetivo
+│   └── detectar sonolência/fadiga
+│
+├── Captura
+│   └── câmera do notebook
+│
+├── Processamento
+│   └── notebook
+│       ├── Python
+│       ├── OpenCV
+│       ├── YOLO
+│       └── landmarks
+│
+├── Decisão
+│   └── motor de fadiga
+│
+├── Hardware
+│   └── ESP32 DevKit
+│       ├── LED
+│       ├── buzzer
+│       └── possível vibração
+│
+├── Backend
+│   └── API
+│
+├── Banco
+│   └── PostgreSQL
+│
+└── Interface
+    └── dashboard
+```
+
+**Próximo marco:** validar o pipeline mínimo **câmera do notebook → Python → detecção → Serial → ESP32 → alerta físico**.
