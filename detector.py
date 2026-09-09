@@ -20,8 +20,10 @@ class EyeDetector:
 
                 label = self.model.names[cls].lower()
 
+                is_closed_label = config.CLOSED_CLASS in label
+
                 # COR DO BOX
-                color = (0,0,255) if "closed" in label else (0,255,0)
+                color = (0,0,255) if is_closed_label else (0,255,0)
 
                 # DESENHA O QUADRADO
                 cv2.rectangle(frame, (x1,y1), (x2,y2), color, 2)
@@ -32,7 +34,7 @@ class EyeDetector:
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
 
                 # CONTROLE DE ESTADO
-                if "closed" in label:
+                if is_closed_label:
                     eye_closed = True
 
         return eye_closed

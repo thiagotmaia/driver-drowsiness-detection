@@ -1,13 +1,16 @@
 import cv2
 import time
-from detector import EyeDetector 
+from detector import EyeDetector
 from alert import AlertSystem
+from hardware import AlertHardware
 from datetime import datetime
-import numpy as np 
+import numpy as np
+import config
 
 # Inicialização
 detector = EyeDetector()
 alert = AlertSystem()
+hardware = AlertHardware()
 
 cap = cv2.VideoCapture(0)
 
@@ -18,9 +21,20 @@ WINDOW = "Detector de Face"
 cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
 
 
+def compute_fatigue_state(is_closed, timer):
+    """Mapeia o tempo de olhos fechados para os 4 estados do painel do ESP32."""
+    if not is_closed or timer < config.BLINK_IGNORE_TIME:
+        return "0"  # Atento
+    if timer < config.ATTENTION_TIME:
+        return "1"  # Fadiga leve
+    if timer < config.ALERT_TIME:
+        return "2"  # Fadiga grave
+    return "3"  # Dormindo
+
+
 def draw_ui(frame, is_closed, timer):
     h, w, _ = frame.shape
-    MAX_TIME = 3.0 
+    MAX_TIME = config.ALERT_TIME
 
     if is_closed and timer >= MAX_TIME:
         # Borda Vermelha (Alerta Crítico)
@@ -104,9 +118,11 @@ while True:
         closed_start = None
         alert.stop()
 
-    # ALERTA APÓS 2s
-    if timer >= 3:
+    # ALERTA SONORO E PAINEL FÍSICO (ESP32)
+    if timer >= config.ALERT_TIME:
         alert.play()
+
+    hardware.send_state(compute_fatigue_state(is_closed, timer))
 
     # DESENHO INTERFACE (CHAMADA SEM EAR)
     frame = draw_ui(frame, is_closed, timer)
@@ -140,3 +156,4 @@ while True:
 cap.release()
 cv2.destroyAllWindows()
 alert.stop()
+hardware.close()
