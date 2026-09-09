@@ -1,10 +1,11 @@
 import pygame
-import os
+
+import config
 
 class AlertSystem:
     def __init__(self):
         pygame.mixer.init()
-        self.sound_path = os.path.join("assets", "alarm.wav")
+        self.sound_path = config.ALARM_SOUND
 
     def play(self):
         if not pygame.mixer.music.get_busy():
