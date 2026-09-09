@@ -6,7 +6,7 @@
 >
 > **Regra:** antes de propor alterações técnicas ou continuar o desenvolvimento, leia este documento. Ao final de decisões relevantes, atualize as seções correspondentes.
 >
-> **Última atualização:** 22/08/2026
+> **Última atualização:** 08/09/2026
 
 ---
 
@@ -933,6 +933,60 @@ Wi-Fi poderá ser implementado posteriormente.
 
 ---
 
+## DEC-006 — Protocolo Serial Python → ESP32
+
+**Decisão:** protocolo de 1 caractere + newline (`"0"`, `"1"`, `"2"`, `"3"`), representando
+os 4 níveis já usados no firmware do Arthur (Atento / Fadiga leve / Fadiga grave / Dormindo).
+
+**Motivo:** reaproveita o firmware já validado no Wokwi sem redesenhar a lógica de estados;
+simples de depurar manualmente digitando no Serial Monitor.
+
+**Mapeamento de tempo → estado (`main.py` / `config.py`):**
+
+```text
+olhos abertos                          -> 0 (Atento)
+olhos fechados < 0.3s                  -> 0 (piscada natural, ignorada)
+olhos fechados 0.3s - 1.5s             -> 1 (Fadiga leve)
+olhos fechados 1.5s - 4s               -> 2 (Fadiga grave)   [1.5s = limiar de microssono do TCI]
+olhos fechados >= 4s                   -> 3 (Dormindo)       [4s = ALERT_TIME, também dispara o alarme sonoro]
+```
+
+Esses cortes ainda não têm validação experimental — são um ponto de partida a ajustar
+quando houver testes com o hardware físico e/ou dados reais de fechamento ocular.
+
+**Consequências:** `hardware.py` (novo módulo) abre a porta serial e cai em modo dry-run
+(loga o comando, não trava a aplicação) se o ESP32 não estiver conectado — permite
+desenvolver a lógica de decisão sem depender da placa física estar montada.
+
+---
+
+## DEC-007 — Redução de escopo do modelo de IA (adiar bocejo e inclinação de cabeça)
+
+**Problema:** o `best.pt` atual (ver EXP-000) só detecta olho aberto/fechado. O TCI descreve
+bocejo e inclinação de cabeça como parte do modelo (RF09/RF11/RF12, dependendo da seção),
+mas isso exigiria montar um dataset novo (NTHU-DDD + YawDD ou equivalente), anotar e retreinar
+— trabalho de escopo considerável frente ao cronograma até outubro.
+
+**Alternativas:** (a) manter só detecção ocular agora e tratar bocejo/cabeça como evolução
+futura; (b) iniciar imediatamente a coleta/anotação do dataset completo, mesmo que atrase
+ESP32 e a coleta de métricas reais.
+
+**Decisão:** opção (a). O MVP atual permanece com detecção binária de olhos. Bocejo e
+inclinação de cabeça ficam fora do escopo desta fase.
+
+**Justificativa:** priorizar fechar o pipeline ponta a ponta (câmera → detecção → ESP32) e
+produzir métricas experimentais reais (Precision/Recall/F1/mAP/FPS/latência) sobre o que já
+existe — item que a seção 26 já registra como feedback crítico pendente da banca. Adicionar
+classes novas sem esse fechamento aumentaria o risco de chegar à entrega sem nenhum resultado
+quantitativo validado.
+
+**Consequências:** RF09/RF11/RF12 (bocejo e inclinação de cabeça, conforme a matriz de
+rastreabilidade do TCI) continuam como "não implementado" nesta fase — isso precisa ficar
+explícito na próxima atualização do documento acadêmico, não escondido. O próximo passo de
+ML não é coleta de dataset novo, e sim validar o modelo de olhos existente com métricas reais.
+
+---
+
 # 34. Hardware atual
 
 ## Adquirido
@@ -1029,6 +1083,28 @@ Será necessário demonstrar execução fora do notebook?
 # 37. Registro de experimentos
 
 Manter esta estrutura:
+
+## EXP-000 — Origem real do `best.pt` atual (auditoria)
+
+**Data:** 08/09/2026
+
+**Objetivo:** Determinar a origem real do modelo `best.pt` já commitado no repositório, já que nenhum notebook, script de treino ou documentação de dataset existe no projeto.
+
+**Configuração:** Inspeção direta do checkpoint (arquivo zip do PyTorch) via `strings` no `data.pkl`, sem depender de metadados externos.
+
+**Software/modelo:** Ultralytics 8.3.234, arquitetura `DetectionModel` (YOLOv8), fine-tuned a partir do checkpoint pré-treinado `yolov8n.pt`. Treinado em 02/12/2025, no Google Colab (paths `/content/eye_dataset/data.yaml` e `/content/runs/detect/train` embutidos no checkpoint).
+
+**Dataset:** `eye_dataset` (nome genérico do dataset usado no Colab; origem exata — Roboflow, Kaggle ou outro — ainda não identificada). Duas classes apenas: `closed_eye` e `open_eye`.
+
+**Resultado:** O modelo **não** corresponde ao NTHU-DDD + YawDD citados na seção 6.2 do TCI, e **não** possui classes de bocejo ou inclinação de cabeça — só classifica olho aberto/fechado.
+
+**Problemas encontrados:** `config.py` documentava as classes como `"olhos_fechados"`/`"olhos_abertos"` (nomes em português), divergindo do que o modelo real retorna (`closed_eye`/`open_eye`, em inglês). Corrigido nesta sessão.
+
+**Conclusão:** O `best.pt` atual é um placeholder/baseline de detecção binária de olhos, não o modelo final descrito no TCI. RF09 (bocejo) e RF12/RF10 (inclinação de cabeça, numeração conforme a seção) continuam não implementados porque o dataset de treino não cobre essas classes.
+
+**Decisão resultante:** Pendente — decidir se (a) o MVP atual segue só com detecção ocular e bocejo/cabeça ficam para uma fase posterior, ou (b) inicia-se agora a coleta/anotação de NTHU-DDD + YawDD (ou outra base) para retreinar com as classes completas antes da próxima entrega.
+
+---
 
 ## EXP-XXX — Nome
 

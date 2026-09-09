@@ -1,0 +1,35 @@
+# Firmware ESP32 — painel de alertas
+
+MicroPython. Recebe um caractere de estado pela serial (`0`-`3`) e aciona LED/buzzer.
+Não roda o modelo de IA — só reage a um comando já decidido pela aplicação Python.
+
+| Estado | Significado     | LED       | Buzzer            |
+|--------|------------------|-----------|--------------------|
+| `0`    | Atento           | Verde     | Desligado          |
+| `1`    | Fadiga leve      | Amarelo   | Desligado          |
+| `2`    | Fadiga grave     | Vermelho  | Bipe (1000 Hz)     |
+| `3`    | Dormindo         | Vermelho  | Contínuo (2000 Hz) |
+
+## Pinagem (ver `diagram.json`)
+
+- GPIO12 → LED verde (via resistor 220Ω)
+- GPIO14 → LED amarelo (via resistor 220Ω)
+- GPIO27 → LED vermelho (via resistor 220Ω)
+- GPIO26 → Buzzer (PWM)
+
+GPIO12 é um strapping pin do ESP32 (influencia o modo de boot). Com um LED + resistor de
+220Ω o risco é baixo, mas ao montar na placa física teste o boot com o circuito conectado
+antes de dar como definitivo; se causar problema, mover para outro GPIO (ex. 25 ou 33).
+
+## Testar no simulador Wokwi (sem a placa física)
+
+1. Abrir https://wokwi.com/projects/new/micropython-esp32
+2. Colar o conteúdo de `main.py` e `diagram.json` deste diretório no projeto.
+3. Iniciar a simulação e abrir a aba "Serial Monitor".
+4. Digitar `0`, `1`, `2` ou `3` e pressionar Enter — o painel deve reagir.
+
+## Testar na placa física
+
+Gravar o firmware MicroPython no ESP32 (uma vez, via `esptool`) e copiar este `main.py`
+para a placa (ex. com `mpremote` ou `ampy`). Depois, `hardware.py` na raiz do projeto Python
+envia o mesmo protocolo (`"0"`-`"3"` + newline) pela porta serial USB.
