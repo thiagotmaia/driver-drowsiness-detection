@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+msg=$(head -n1 "$1")
+if ! grep -Eq '^(feat|fix|docs|refactor|test|perf|chore)(\([a-z0-9-]+\))?: .+' <<< "$msg" && ! grep -Eq '^(Merge|Revert) ' <<< "$msg"; then
+  echo "Mensagem fora do padrão: '$msg'"
+  echo "Use: tipo(escopo): descrição   (tipos: feat fix docs refactor test perf chore; note o espaço após os dois pontos)"
+  exit 1
+fi
