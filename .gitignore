@@ -34,3 +34,10 @@ logs/
 # Local test media
 teste.mp4
 doacao.jpg
+# Datasets (licença NTHU-DDD/YawDD proíbe redistribuir)
+data/
+datasets/
+*.avi
+training/models/
+runs/
+*.db
