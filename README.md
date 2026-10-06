@@ -419,76 +419,9 @@ Dashboard
 
 ---
 
-# Organização do Git
+# Organização do Git e commits
 
-A branch `main` deve representar o estado estável do projeto.
-
-Novas funcionalidades deverão ser desenvolvidas em branches específicas.
-
-Exemplos:
-
-```text
-feat/esp32-serial
-feat/yawn-detection
-feat/api-events
-refactor/vision-architecture
-test/fatigue-engine
-docs/architecture
-```
-
-O fluxo recomendado é:
-
-```text
-branch
-↓
-desenvolvimento
-↓
-commit
-↓
-push
-↓
-Pull Request
-↓
-review
-↓
-main
-```
-
----
-
-# Convenção de commits
-
-O projeto utiliza uma convenção baseada em Conventional Commits.
-
-Exemplos:
-
-```text
-feat: add ESP32 serial communication
-```
-
-```text
-fix: correct camera initialization
-```
-
-```text
-refactor: separate fatigue engine
-```
-
-```text
-test: add microsleep unit tests
-```
-
-```text
-perf: reduce inference latency
-```
-
-```text
-docs: update project architecture
-```
-
-```text
-chore: update dependencies
-```
+Branches, Pull Requests, commits semânticos, regras de dados e uso de IA estão em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
