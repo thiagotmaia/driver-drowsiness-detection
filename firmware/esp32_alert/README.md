@@ -33,3 +33,16 @@ antes de dar como definitivo; se causar problema, mover para outro GPIO (ex. 25 
 Gravar o firmware MicroPython no ESP32 (uma vez, via `esptool`) e copiar este `main.py`
 para a placa (ex. com `mpremote` ou `ampy`). Depois, `hardware.py` na raiz do projeto Python
 envia o mesmo protocolo (`"0"`-`"3"` + newline) pela porta serial USB.
+
+## Teste de bancada (placa física)
+
+`teste_hardware.py` (Arthur, 06/10/2026) acende cada LED por 1 s e toca o buzzer, sem depender
+da serial nem da aplicação Python. Serve para validar a montagem antes de usar o `main.py`.
+Rodar sem gravar na placa (o `main.py` é o único arquivo executado no boot):
+
+```bash
+mpremote run firmware/esp32_alert/teste_hardware.py
+```
+
+Resultado do teste na placa física (relatado pelo Arthur): funcionou. Evidência (foto/vídeo e
+modelo exato da placa): anexar nos Apêndices.
