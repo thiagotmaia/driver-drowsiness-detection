@@ -13,7 +13,7 @@ from collections import Counter
 import cv2
 
 from dmd_labels import load_states, wanted
-from prepare_dataset import CLASSES, MAR_YAWN, ROLL_TILT, SPLITS, split_subjects
+from prepare_dataset import CLASSES, MAR_YAWN, ROLL_TILT, SPLITS, split_subjects_weighted
 
 
 def session_tag(face_path):
@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--every", type=int, default=6)
     ap.add_argument("--every-closed", type=int, default=2)
     ap.add_argument("--every-yawn", type=int, default=2)
+    ap.add_argument("--every-tilt", type=int, default=2, help="varredura mais densa só para achar frames inclinados (>= ROLL_TILT)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-width", type=int, default=640, help="reduz o frame salvo (treino usa 640 de qualquer forma)")
     ap.add_argument("--only", default="", help="participantes separados por vírgula, ex.: gA_1,gB_6 (conferência rápida)")
@@ -45,7 +46,14 @@ def main():
     args = ap.parse_args()
 
     pairs = find_pairs(args.root)
-    split_of = split_subjects([p[0] for p in pairs], args.seed)  # o split usa TODOS os participantes, mesmo com --only
+    peso = Counter()  # peso de cada participante = frames anotados amostrados (só JSON, sem abrir vídeo)
+    for subject, _, ann in pairs:
+        st = load_states(ann)
+        peso[subject] += sum(wanted(x, f, args.every, args.every_closed, args.every_yawn) for f, x in enumerate(st))
+    split_of = split_subjects_weighted(dict(peso), args.seed)  # usa TODOS os participantes, mesmo com --only
+    total = sum(peso.values())
+    prop = {sp: round(100 * sum(w for k, w in peso.items() if split_of[k] == sp) / total, 1) for sp in SPLITS}
+    print("divisão por participante (peso em frames amostrados), % treino/val/teste:", prop)
     if args.only:
         pairs = [p for p in pairs if p[0] in args.only.split(",")]
     print(f"{len(pairs)} vídeo(s) de {len({p[0] for p in pairs})} participante(s); split de todos: {dict(Counter(split_of.values()))}")
@@ -56,10 +64,12 @@ def main():
             for kind in ("images", "labels"):
                 os.makedirs(os.path.join(args.out, sp, kind), exist_ok=True)
 
-    candidatos, imagens, caixas, dropped = Counter(), Counter(), Counter(), Counter()
+    candidatos, imagens, caixas, dropped, inclinadas = Counter(), Counter(), Counter(), Counter(), Counter()
     for subject, face, ann in pairs:
         states, sp, tag = load_states(ann), split_of[subject], session_tag(face)
         alvo = {f for f, s in enumerate(states) if wanted(s, f, args.every, args.every_closed, args.every_yawn)}
+        varredura = {f for f, s in enumerate(states) if not s["occ"] and (s["eyes"] or s["yawn"]) and f % args.every_tilt == 0}
+        todo = alvo | varredura  # frames fora de `alvo` só entram se estiverem inclinados
         for f in alvo:
             s = states[f]
             candidatos[(sp, "olhos_" + {"open": "abertos", "close": "fechados"}[s["eyes"]]) if s["eyes"] else (sp, "so_bocejo")] += 1
@@ -68,17 +78,20 @@ def main():
             continue
         cap = cv2.VideoCapture(face)
         i = 0
-        while alvo and cap.isOpened():
+        while todo and cap.isOpened():
             ok, frame = cap.read()
             if not ok:
                 break
-            if i in alvo:
+            if i in todo:
                 s = states[i]
                 d = analyzer.analyze(frame)
+                inclinada = d is not None and d["roll"] >= ROLL_TILT
+                if i not in alvo and not inclinada:
+                    d = None  # frame da varredura densa sem inclinação: ignorar sem contar
+                    i += 1
+                    continue
                 if d is None:
                     dropped["sem_rosto"] += 1
-                elif d["roll"] >= ROLL_TILT:
-                    dropped["roll_ambiguo"] += 1
                 elif s["yawn"] and d["mar"] < MAR_YAWN:
                     dropped["bocejo_boca_fechada"] += 1
                 else:
@@ -88,6 +101,9 @@ def main():
                         labels += [(cid, d["eye_r"]), (cid, d["eye_l"])]
                     if s["yawn"]:
                         labels.append((2, d["mouth"]))
+                    if inclinada:  # regra geométrica: roll >= ROLL_TILT (declarar no texto)
+                        labels.append((3, d["face"]))
+                        inclinadas[subject] += 1
                     name = f"dmd_{subject}_{tag}_{i:06d}"
                     if frame.shape[1] > args.max_width:
                         frame = cv2.resize(frame, (args.max_width, round(frame.shape[0] * args.max_width / frame.shape[1])), interpolation=cv2.INTER_AREA)
@@ -109,7 +125,8 @@ def main():
            "participantes_por_split": dict(Counter(split_of.values())),
            "frames_candidatos_pela_anotacao": {f"{k[0]}/{k[1]}": v for k, v in sorted(candidatos.items())}}
     if not args.dry_run:
-        rel.update(imagens_por_split=dict(imagens), caixas={f"{k[0]}/{k[1]}": v for k, v in sorted(caixas.items())}, descartados=dict(dropped))
+        rel.update(imagens_por_split=dict(imagens), caixas={f"{k[0]}/{k[1]}": v for k, v in sorted(caixas.items())}, descartados=dict(dropped),
+                   cabeca_inclinada_por_participante=dict(sorted(inclinadas.items())), divisao_pct_treino_val_teste=prop)
         json.dump(rel, open(os.path.join(args.out, "prepare_dmd_report.json"), "w"), indent=1, ensure_ascii=False)
     print(json.dumps(rel, indent=1, ensure_ascii=False))
 
