@@ -5,11 +5,19 @@ import cv2
 class EyeDetector:
     def __init__(self):
         self.model = YOLO(config.MODEL_PATH)
+        self.closed_conf = 0.0
+        self.yawning = False
+        self.yawn_conf = 0.0
+        self.inference_ms = 0.0
 
     def detect(self, frame):
         results = self.model(frame, conf=config.CONF_THRESHOLD, verbose=False)
 
         eye_closed = False
+        self.closed_conf = 0.0
+        self.yawning = False
+        self.yawn_conf = 0.0
+        self.inference_ms = results[0].speed["inference"]
 
         for r in results:
             for box in r.boxes:
@@ -36,5 +44,9 @@ class EyeDetector:
                 # CONTROLE DE ESTADO
                 if is_closed_label:
                     eye_closed = True
+                    self.closed_conf = max(self.closed_conf, conf)
+                if config.YAWN_CLASS in label:
+                    self.yawning = True
+                    self.yawn_conf = max(self.yawn_conf, conf)
 
         return eye_closed
