@@ -1,0 +1,62 @@
+"""Rodar na raiz do projeto: python test_events.py"""
+import os
+import tempfile
+
+from events import DurationTracker, EpisodeTracker, EventStore
+
+
+def episodio(frames):
+    t, out = EpisodeTracker(), []
+    for now, closed, state, conf in frames:
+        ev = t.update(closed, state, now, conf)
+        if ev:
+            out.append(ev)
+    return out
+
+
+# piscada (estado 0) não gera evento
+assert episodio([(0, True, "0", 0.9), (0.2, True, "0", 0.9), (0.25, False, "0", 0)]) == []
+# fadiga leve que termina em 1,0 s: 1 evento "baixo"
+ev = episodio([(10, True, "1", 0.8), (10.5, True, "1", 0.9), (11, False, "0", 0)])
+assert ev == [{"inicio": 10, "duracao_ms": 1000, "nivel": "baixo", "confianca": 0.9, "alerta": False}]
+# chegou ao estado 3: nível alto e alerta emitido; depois novo episódio independente
+ev = episodio([(0, True, "1", 0.7), (2, True, "2", 0.7), (5, True, "3", 0.95), (6, False, "0", 0),
+               (20, True, "2", 0.6), (22, False, "0", 0)])
+assert [(e["nivel"], e["alerta"], e["duracao_ms"]) for e in ev] == [("alto", True, 6000), ("medio", False, 2000)]
+
+# armazenamento offline: falha preserva e mantém a ordem; reenvio entrega tudo uma vez só
+store = EventStore(os.path.join(tempfile.mkdtemp(), "edge.db"))
+for i in (1, 2, 3):
+    store.add({"n": i})
+enviados = []
+
+
+def api_fora(_):
+    raise ConnectionError
+
+
+assert store.flush(api_fora) == 0 and store.pendentes() == 3
+assert store.flush(enviados.append) == 3 and enviados == [{"n": 1}, {"n": 2}, {"n": 3}]
+assert store.pendentes() == 0 and store.flush(enviados.append) == 0
+
+# falha no meio: o que já foi enviado não repete
+store.add({"n": 4}); store.add({"n": 5})
+tentativas = []
+
+
+def falha_no_segundo(p):
+    tentativas.append(p["n"])
+    if p["n"] == 5:
+        raise ConnectionError
+
+
+assert store.flush(falha_no_segundo) == 1 and store.pendentes() == 1
+
+# bocejo: só vira evento se durar >= min_s; sinal intermitente curto não gera nada
+d = DurationTracker(1.0)
+assert [d.update(a, t, c) for t, a, c in ((0, True, 0.7), (0.4, True, 0.9), (0.8, False, 0))] == [None, None, None]
+assert d.update(True, 10, 0.8) is None and d.update(True, 11.5, 0.95) is None
+ev = d.update(False, 12, 0)
+assert ev == {"inicio": 10, "duracao_ms": 2000, "nivel": "baixo", "confianca": 0.95, "alerta": False}
+assert d.update(False, 13, 0) is None  # nada pendente depois do evento
+print("OK: episódios, fila offline e reenvio, bocejo")

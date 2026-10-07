@@ -1,12 +1,14 @@
-MODEL_PATH = "best.pt"
+MODEL_PATH = "models/dmd_v1.pt"
 CONF_THRESHOLD = 0.6
 
 ALARM_SOUND = "alarm.wav"
 
-# Nomes reais das classes retornadas pelo best.pt (confirmado inspecionando o
-# checkpoint: treinado com Ultralytics 8.3.234 sobre um dataset "eye_dataset").
-CLOSED_CLASS = "closed_eye"
-OPEN_CLASS = "open_eye"
+# Classes do modelo models/dmd_v1.pt (treino EXP-002: olhos_abertos, olhos_fechados, bocejo, cabeca_inclinada).
+CLOSED_CLASS = "olhos_fechados"
+OPEN_CLASS = "olhos_abertos"
+YAWN_CLASS = "bocejo"
+# Bocejo: só vira evento se durar pelo menos YAWN_MIN_TIME (s). Valor inicial, não validado.
+YAWN_MIN_TIME = 1.0
 
 # Níveis de fadiga (tempo contínuo de olhos fechados, em segundos).
 # BLINK_IGNORE_TIME: abaixo disso é piscada natural, não conta como fadiga (estado 0).
@@ -20,3 +22,8 @@ ALERT_TIME = 4
 # Comunicação com o ESP32.
 SERIAL_BAUDRATE = 115200
 ESP32_USB_HINT = "CP210"  # ajustar para o chip USB-serial real da placa (ex.: "CH340")
+
+# Envio de eventos para a API (vazio desativa). Eventos ficam em EDGE_DB até serem enviados.
+API_URL = "http://localhost:8000"
+DEVICE_ID = "EDGE-YOLO-001"
+EDGE_DB = "edge.db"
