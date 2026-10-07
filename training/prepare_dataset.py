@@ -31,6 +31,20 @@ def split_subjects(subjects, seed=0):
     return out
 
 
+def split_subjects_weighted(weights, seed=0, ratios=(0.7, 0.2, 0.1)):
+    """Atribui cada sujeito (nunca dividido) a treino/val/teste para se aproximar de 70/20/10 em peso (nº de frames)."""
+    total = sum(weights.values())
+    alvo = dict(zip(SPLITS, (r * total for r in ratios)))
+    atual = dict.fromkeys(SPLITS, 0.0)
+    ordem = sorted(weights, key=lambda k: (-weights[k], random.Random(f"{seed}{k}").random()))
+    out = {}
+    for k in ordem:
+        sp = max(SPLITS, key=lambda x: alvo[x] - atual[x])  # o conjunto mais "devendo" em relação à meta
+        out[k] = sp
+        atual[sp] += weights[k]
+    return out
+
+
 def label_frame(cls, d):
     """Retorna (lista de (classe_id, caixa), motivo_de_descarte)."""
     tilted = d["roll"] >= ROLL_TILT

@@ -28,4 +28,11 @@ from prepare_dmd import session_tag
 a = session_tag("/x/gB/10/s5/gB_10_s5_2019-03-12T10;35;20+01;00_rgb_face.mp4")
 b = session_tag("/x/gB/10/s5/gB_10_s5_2019-03-13T14;17;28+01;00_rgb_face.mp4")
 assert a != b and a == "2019-03-12T10-35-20-01-00"    # sessões do mesmo participante têm nomes distintos
-print("OK: leitura das anotações do DMD")
+from prepare_dataset import split_subjects_weighted
+w = {f"p{i}": 1000 + 37 * i for i in range(13)}
+w.update({"p3": 2100, "p9": 2300})   # participantes com 2 sessões pesam mais
+sp = split_subjects_weighted(w)
+assert sp == split_subjects_weighted(w) and set(sp) == set(w) and set(sp.values()) == {"train", "val", "test"}
+tot = sum(w.values()); pct = {k: sum(v for n, v in w.items() if sp[n] == k) / tot for k in ("train", "val", "test")}
+assert abs(pct["train"] - 0.7) < 0.08 and abs(pct["val"] - 0.2) < 0.08 and 0.05 < pct["test"] < 0.16, pct
+print("OK: leitura das anotações do DMD e divisão ponderada", {k: round(v, 3) for k, v in pct.items()})
