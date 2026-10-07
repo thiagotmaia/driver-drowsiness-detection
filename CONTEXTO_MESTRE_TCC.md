@@ -1033,6 +1033,16 @@ ML não é coleta de dataset novo, e sim validar o modelo de olhos existente com
 
 ---
 
+## DEC-012 — API migrada para PostgreSQL com o modelo do TCI (07/10/2026)
+
+**Decisão/implementação:** a API passou de SQLite para PostgreSQL 16 (Homebrew, banco `drowsiness`), com as 6 tabelas do dicionário do TCI (motorista, veiculo, dispositivo, viagem, evento_fadiga, alerta). Regras: o `id_dispositivo` do payload é o `numero_serie` de um dispositivo ativo (404 se não); todo evento pertence a uma viagem ativa do veículo (RN05, 409 se não); alerta emitido gera linha em `alerta`; `enviado_api` e `data_envio_api` registrados. Cadastros (motorista, veículo, dispositivo, viagem) são de exemplo, fictícios (`api/seed_base.sql`). Colunas extras em `evento_fadiga`: `duracao_ms`, `fps_operacional`, `latencia_inferencia_ms`.
+
+**Teste:** `python api/test_api.py` (banco separado `drowsiness_test`) valida contrato, RN05, alerta, UNIQUE/FK, métricas e CORS. Fumaça fim a fim com o `EventSender` do app: evento chegou ao PostgreSQL.
+
+**Pendente:** `edge.db` ainda não segue a tabela `Local_EventoFadiga` do TCI; teste de persistência após queda de conexão (Tabela 5); docker-compose.yml existe só como alternativa documentada (não testado, Docker Desktop ausente).
+
+---
+
 # 34. Hardware atual
 
 ## Adquirido
@@ -1232,6 +1242,20 @@ Latência de inferência na GPU T4 (imagem a imagem, 195 amostras): validação 
 **Resultado (dados da API, `GET /api/v1/eventos`):** 6 eventos registrados, todos `FADIGA_OLHOS_FECHADOS`, 6 de 6 enviados da fila local (`edge.db`). Níveis: 1 baixo (duração 1.002 ms), 5 alto (4.369 a 11.535 ms, `alerta_emitido = true`). Confiança do modelo 0,88 a 0,92. Telemetria: `fps_operacional` 15,0 a 15,5; `latencia_inferencia_ms` 17,5 a 18,3 (CPU).
 
 **Observações:** o FPS operacional do laço completo (captura + inferência + desenho + janela) ficou em ~15, abaixo da meta do TCI (≥ 30 FPS); a latência de inferência isolada (~18 ms) está abaixo de 33 ms. Causa do FPS não investigada. Cenários ainda não exercitados neste teste: nível `medio` (1,5 a 4 s), reenvio após a API ficar offline, painel físico ESP32.
+
+---
+
+## EXP-004 — Preparação do dataset v2 do DMD (cabeça inclinada + divisão 70/20/10) — EXTRAÇÃO COMPLETA PENDENTE
+
+**Data:** 07/10/2026. Código: `training/prepare_dmd.py` (varredura densa `--every-tilt`, frames com roll ≥ 15° viram `cabeca_inclinada` com a caixa do rosto, mantendo rótulos de olhos e bocejo; descarte `roll_ambiguo` removido) e `training/prepare_dataset.py::split_subjects_weighted` (atribui cada participante inteiro a treino/val/teste para se aproximar de 70/20/10 em frames amostrados).
+
+**Divisão resultante (13 participantes, 16 sessões):** 71,6% treino / 17,8% val / 10,6% teste em frames amostrados (8 / 3 / 2 participantes). Antes (v1): 65,6 / 28,2 / 6,2% das imagens.
+
+**Teste de extração em 1 participante (`gA_1`, 32 s):** 997 imagens; caixas: olhos_abertos 1.288, olhos_fechados 650, bocejo 137, cabeca_inclinada 11. Só 11 frames inclinados nesse participante; o total e a distribuição por pessoa dependem da extração completa (relatório traz `cabeca_inclinada_por_participante`).
+
+**Rótulo de cabeça inclinada:** regra geométrica (roll ≥ 15°, ângulo da linha entre os cantos externos dos olhos por landmarks), não anotação humana: declarar; comparações com método geométrico para essa classe são circulares.
+
+**Para rodar (usuário, `.venv-mp`):** `.venv-mp/bin/python training/prepare_dmd.py --root ~/Documents/tcc/dmd --out data/yolo_v2` (pasta nova, para não misturar com o v1). Depois: zipar, atualizar o dataset do Kaggle e treinar o v2 (notebook de 7 células).
 
 ---
 
