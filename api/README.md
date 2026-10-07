@@ -1,6 +1,16 @@
 # API de eventos de fadiga
 
-FastAPI + SQLite. Contrato dos endpoints: [docs/api_contract.md](../docs/api_contract.md).
+FastAPI + **PostgreSQL** (modelo do TCI: motorista, veiculo, dispositivo, viagem, evento_fadiga, alerta). Contrato: [docs/api_contract.md](../docs/api_contract.md).
+
+## Pré-requisitos
+
+PostgreSQL 16 rodando e um banco criado (macOS, Homebrew):
+
+```bash
+brew install postgresql@16 && brew services start postgresql@16 && createdb drowsiness
+```
+
+Alternativa sem instalar: `docker compose up -d` na raiz (ver `docker-compose.yml`) e `DATABASE_URL=postgresql://drowsiness:drowsiness@localhost:5432/drowsiness`.
 
 ## Executar
 
@@ -10,32 +20,35 @@ pip install -r api/requirements.txt
 uvicorn main:app --app-dir api --port 8000
 ```
 
-- Documentação interativa (Swagger): http://localhost:8000/docs
-- O banco é criado sozinho em `api/eventos.db` pelo script `api/schema.sql` (DDL). Outro caminho: variável `DB_PATH`.
-- CORS liberado só para `localhost` e `127.0.0.1` (qualquer porta).
+- Ao subir, a API cria as tabelas (`api/schema.sql`, DDL) e cadastra dados **de exemplo, fictícios** (`api/seed_base.sql`): 1 motorista, 1 veículo, o dispositivo `EDGE-YOLO-001` e 1 viagem aberta desde 01/10/2026. Troque pelos cadastros reais da operação.
+- Banco: variável `DATABASE_URL` (padrão `postgresql://localhost/drowsiness`; exemplo em `api/.env.example`).
+- Swagger: http://localhost:8000/docs. CORS liberado só para `localhost`/`127.0.0.1`.
 
-## Dados de exemplo para o dashboard
+## Dados sintéticos para o dashboard
 
 ```bash
 python api/seed.py
 ```
 
-Insere 60 eventos **sintéticos** (dispositivos `DEMO-*`). Servem só para desenvolver a tela e **não podem entrar nos resultados**. Antes da demonstração real, apague `api/eventos.db`.
+Insere 60 eventos **sintéticos** (dispositivos `DEMO-*`, modelo "SINTÉTICO"). Servem só para desenvolver a tela e **não podem entrar nos resultados**.
 
 ## Testes
 
 ```bash
-python api/test_api.py     # contrato, validação, filtros, métricas, CORS
-python test_events.py      # episódios de olhos fechados e fila offline do edge
+python api/test_api.py     # usa o banco separado drowsiness_test (recriado a cada execução)
+python test_events.py      # episódios de olhos fechados, bocejo e fila offline do edge
 ```
 
-## Fluxo real
+## Regras do modelo implementadas
 
-`main.py` -> `events.py` (grava em `edge.db`, envia em thread separada, reenvia a cada 5 s se a API estiver fora) -> `POST /api/v1/eventos` -> `api/eventos.db` -> dashboard.
-O endereço da API fica em `config.API_URL` (vazio desativa o envio).
+- O `id_dispositivo` do payload é o `numero_serie` de um dispositivo ativo (senão `404`).
+- Todo evento é ligado a uma viagem válida do veículo do dispositivo (RN05; senão `409`).
+- `alerta_emitido = true` gera uma linha em `alerta` (tipo `ambos`).
+- `enviado_api = true` e `data_envio_api` registrados na chegada.
 
 ## Diferenças em relação ao TCI (declarar no texto)
 
-- Servidor usa **SQLite**, não PostgreSQL.
-- Uma tabela (`evento_fadiga`) em vez do modelo completo Motorista/Veículo/Viagem/Dispositivo/EventoFadiga/Alerta.
-- Hoje só o evento `FADIGA_OLHOS_FECHADOS` é gerado pelo `main.py`; bocejo e cabeça inclinada dependem do novo modelo.
+- Colunas extras em `evento_fadiga`: `duracao_ms`, `fps_operacional`, `latencia_inferencia_ms` (payload da Listagem 1).
+- Entidades de cadastro (motorista, veículo, dispositivo, viagem) só têm dados de exemplo; não há API de cadastro.
+- SQLite local do app (`edge.db`) ainda usa fila de eventos em JSON, não a tabela `Local_EventoFadiga` do TCI.
+- Hoje só `FADIGA_OLHOS_FECHADOS` e `FADIGA_BOCEJO` são gerados pelo app.
