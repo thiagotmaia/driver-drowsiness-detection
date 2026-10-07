@@ -145,6 +145,7 @@ while True:
                 "duracao_ms": ev["duracao_ms"],
                 "confiabilidade_modelo": round(ev["confianca"], 2),
                 "alerta_emitido": ev["alerta"],
+                "alerta_duracao_ms": max(ev["duracao_ms"] - config.ALERT_TIME * 1000, 0) if ev["alerta"] else None,
                 "telemetria": telemetria,
             })
 
