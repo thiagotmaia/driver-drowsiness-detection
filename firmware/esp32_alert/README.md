@@ -46,3 +46,13 @@ mpremote run firmware/esp32_alert/teste_hardware.py
 
 Resultado do teste na placa física (relatado pelo Arthur): funcionou. Evidência (foto/vídeo e
 modelo exato da placa): anexar nos Apêndices.
+
+## Medir a latência do alerta (placa física)
+
+Com o firmware `main.py` rodando na placa e a placa no USB:
+
+```bash
+python latencia_esp32.py --n 50
+```
+
+Envia 50 comandos (estados 0-3 em sequência) e mede, para cada um, o tempo até a primeira linha de resposta do firmware. Grava `latencia_esp32.json` (média, mediana, p95). Não mede o tempo físico do LED/buzzer.
