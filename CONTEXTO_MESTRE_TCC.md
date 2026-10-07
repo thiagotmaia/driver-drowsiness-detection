@@ -6,7 +6,7 @@
 >
 > **Regra:** antes de propor alterações técnicas ou continuar o desenvolvimento, leia este documento. Ao final de decisões relevantes, atualize as seções correspondentes.
 >
-> **Última atualização:** 08/09/2026
+> **Última atualização:** 06/10/2026
 
 ---
 
@@ -960,7 +960,7 @@ desenvolver a lógica de decisão sem depender da placa física estar montada.
 
 ---
 
-## DEC-007 — Redução de escopo do modelo de IA (adiar bocejo e inclinação de cabeça)
+## DEC-007 — (REVOGADA pela DEC-008) Redução de escopo do modelo de IA (adiar bocejo e inclinação de cabeça)
 
 **Problema:** o `best.pt` atual (ver EXP-000) só detecta olho aberto/fechado. O TCI descreve
 bocejo e inclinação de cabeça como parte do modelo (RF09/RF11/RF12, dependendo da seção),
@@ -984,6 +984,52 @@ quantitativo validado.
 rastreabilidade do TCI) continuam como "não implementado" nesta fase — isso precisa ficar
 explícito na próxima atualização do documento acadêmico, não escondido. O próximo passo de
 ML não é coleta de dataset novo, e sim validar o modelo de olhos existente com métricas reais.
+
+---
+
+## DEC-008 — Fontes de dados para as 4 classes (revoga DEC-007)
+
+**Decisão (06/10/2026):** o treino volta a seguir o TCI, com 4 classes (`olhos_abertos`, `olhos_fechados`, `bocejo`, `cabeca_inclinada`).
+
+**Fontes:** DMD (Vicomtech), repositório Drowsiness só RGB, como fonte principal para olhos e bocejo, com anotações humanas; capturas próprias com consentimento para `cabeca_inclinada`; YawDD e NTHU-DDD como reserva. Detalhes e restrições de licença em `training/README.md`.
+
+**Rótulos:** classe vem da anotação do DMD ou do protocolo de captura; a caixa vem de landmarks (MediaPipe). Divisão por participante.
+
+**Observação:** no DMD todo frame "fechado" está dentro de uma anotação de piscada, então a regra usa apenas o estado do olho. DEC-007 fica revogada.
+
+---
+
+## DEC-009 — Evento de bocejo (sem escalonamento por contagem)
+
+**Decisão (07/10/2026):** bocejo contínuo por pelo menos `YAWN_MIN_TIME` (1,0 s, valor inicial não validado) gera um evento `FADIGA_BOCEJO`, nível `baixo`, sem alarme e sem acionar o ESP32. Não há regra de "x bocejos em y minutos" no app.
+
+**Justificativa:** não existe um valor único na literatura consultada. As regras achadas divergem entre si: 1 bocejo/min = fadiga inicial e mais de 1/min = fadiga (estudo de classificação por frequência, autoria a confirmar); ~3 bocejos em 30 s (patente dos EUA, não é evidência científica); 2 a 3 bocejos em 3 min (projeto comercial). Adotar uma delas exige fonte primária conferida pelo grupo e declaração de que não foi validada no nosso conjunto (bocejos encenados).
+
+**Pistas de leitura (conteúdo NÃO verificado; só resumos de busca):** SAE 2012-01-0737 "Early Detection of Reduced Alertness using Subsidiary Behavior"; arXiv 2208.14694 "Modelling and Detection of Driver's Fatigue using Ontology"; Karger "Interplay between Yawning and Vigilance: A Review".
+
+**Uso no dashboard:** contagem de bocejos por hora (a API já agrega por tipo e por hora), sem afirmar que indica sono.
+
+**Limite:** o modelo foi treinado só com bocejos sem a mão e nunca viu fala; falso positivo ao falar não testado (cenário C4 do TCI).
+
+---
+
+## DEC-010 — Sem acesso ao professor: seguir o TCI como está
+
+**Decisão (07/10/2026):** as perguntas ao professor (hipóteses H1/H2/H4, backend, autorização curta, pesos treinados) ficam sem resposta. O trabalho segue o que está escrito no TCI.
+
+**Consequência:** as hipóteses H1 a H4 permanecem como no TCI e precisam ser avaliadas ou declaradas não avaliadas na Análise. H1, H2 e H4 comparam YOLO com EAR/MAR; sem uma linha de base EAR/MAR implementada não há como avaliá-las com dados. O TCI (3.3) também promete "comparação com abordagens tradicionais".
+
+**Cabeça inclinada:** além das gravações de Thiago e Kauã, buscar outra fonte (candidatas: frames do próprio DMD com inclinação ≥ 15° medida por landmarks, AFLW2000-3D).
+
+---
+
+## DEC-011 — Implementar o que o TCI promete (07/10/2026)
+
+**Decisão do grupo:** tudo que está escrito no TCI será implementado, em vez de ajustar o texto: PostgreSQL no servidor (com o modelo completo Motorista, Veículo, Dispositivo, Viagem, EventoFadiga, Alerta; SQLite local no edge), YawDD como base adicional (o NTHU-DDD foi retirado em 07/10/2026: DMD é a fonte principal, sem pedir a licença), linha de base EAR/MAR para as hipóteses, os 14 casos de teste (CT01 a CT14) e os 6 cenários (C1 a C6), dashboard com polling ou WebSocket.
+
+**Regra de divisão de dados do TCI (3.1):** 70% treino, 20% validação, 10% teste. O TCI não define percentual por base. Situação atual (DMD): 65,6% / 28,2% / 6,2% das imagens (9.087 / 3.903 / 856); por participante 9 / 3 / 1 de 13. Ajustar a divisão por participante para se aproximar de 70/20/10 sobre o conjunto combinado.
+
+**Risco declarado:** escopo grande para 3 dias; priorizar primeiro os itens eliminatórios da qualificação (vertente, prova de hardware, métricas de IA, vídeo com todos, guia reproduzível, declaração de IA).
 
 ---
 
@@ -1103,6 +1149,89 @@ Manter esta estrutura:
 **Conclusão:** O `best.pt` atual é um placeholder/baseline de detecção binária de olhos, não o modelo final descrito no TCI. RF09 (bocejo) e RF12/RF10 (inclinação de cabeça, numeração conforme a seção) continuam não implementados porque o dataset de treino não cobre essas classes.
 
 **Decisão resultante:** Pendente — decidir se (a) o MVP atual segue só com detecção ocular e bocejo/cabeça ficam para uma fase posterior, ou (b) inicia-se agora a coleta/anotação de NTHU-DDD + YawDD (ou outra base) para retreinar com as classes completas antes da próxima entrega.
+
+---
+
+## EXP-001 — Treino curto no Mac (DMD, 3 classes, 10 épocas)
+
+**Data:** 06/10/2026
+
+**Objetivo:** validar o pipeline completo (extração, treino, avaliação) antes do treino longo.
+
+**Software/modelo:** YOLOv8n (`yolov8n.pt`), 640 px, batch 16, 10 épocas, treino na GPU do Mac (MPS), Ultralytics 8.4.144, Python 3.14.7, PyTorch 2.14. Avaliação e latência na CPU.
+
+**Dataset:** DMD drowsiness (RGB, câmera do rosto), 13 participantes em 16 sessões, divisão por participante: 9 treino, 3 validação, 1 teste. Imagens: 9.087 / 3.903 / 856. Classes presentes: olhos_abertos, olhos_fechados, bocejo (`cabeca_inclinada` sem exemplos). Rótulo da classe = anotação do DMD; caixa = landmarks (MediaPipe).
+
+**Métricas (valor bruto):**
+
+| Conjunto | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|
+| Validação (3 participantes) | 0,973 | 0,978 | 0,991 | 0,818 |
+| Teste (1 participante) | 0,977 | 0,982 | 0,993 | 0,801 |
+
+Teste por classe (P / R / F1 / mAP@0.5): olhos_abertos 0,983 / 1,000 / 0,991 / 0,995; olhos_fechados 1,000 / 0,948 / 0,973 / 0,995; bocejo 0,947 / 0,999 / 0,972 / 0,988.
+
+Latência de inferência (CPU, imagem a imagem, 195 amostras): média 15,9 ms, p95 18,2 ms.
+
+**Problemas encontrados e corrigidos:** MediaPipe 1.0.1 aborta no macOS com Python 3.14 (usado `.venv-mp` com Python 3.12 e MediaPipe 0.10.21 só para extração); bocejo com a mão sem caixa de boca confiável (MAR ~0, excluído da boca); medição de latência com `stream=True` repetia o mesmo valor (corrigido); sessões duplas do mesmo participante sobrescreviam frames (corrigido). Épocas 8 a 10 demoraram 53 a 100 min cada, causa desconhecida.
+
+**Limites:** teste de 1 participante; rótulos de caixa derivados de landmarks; estados encenados.
+
+---
+
+## EXP-002 — Treino longo no Kaggle (DMD, 3 classes, 100 épocas)
+
+**Data:** 06-07/10/2026. Notebook `treino-dmd-v1`, versão #1 `dmd_v1_100ep` (Save & Run All), todas as 7 células executadas sem erro.
+
+**Software/hardware:** YOLOv8n, 640 px, batch 16, 100 épocas, GPU Tesla T4 (CUDA:0, 14.912 MiB), Ultralytics 8.4.174, Python 3.13.15, PyTorch 2.11.0+cu128, `--device 0`. Treino: 2,504 h. Mesmo dataset do EXP-001 (9.087 / 3.903 / 856 imagens; 9 / 3 / 1 participantes).
+
+**Métricas (avaliação com `evaluate.py`, valor bruto):**
+
+| Conjunto | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|
+| Validação (3 participantes) | 0,974 | 0,986 | 0,992 | 0,835 |
+| Teste (1 participante) | 0,976 | 0,991 | 0,984 | 0,826 |
+
+| Classe | Conjunto | Precision | Recall | F1 | mAP@0.5 |
+|---|---|---|---|---|---|
+| olhos_abertos | val | 0,985 | 0,979 | 0,982 | 0,991 |
+| olhos_fechados | val | 0,984 | 0,989 | 0,986 | 0,994 |
+| bocejo | val | 0,952 | 0,990 | 0,971 | 0,990 |
+| olhos_abertos | teste | 0,967 | 1,000 | 0,983 | 0,995 |
+| olhos_fechados | teste | 0,996 | 0,984 | 0,990 | 0,995 |
+| bocejo | teste | 0,965 | 0,989 | 0,977 | 0,963 |
+
+Latência de inferência na GPU T4 (imagem a imagem, 195 amostras): validação média 5,9 ms / p95 6,5 ms; teste média 5,4 ms / p95 5,8 ms. O log do próprio treino traz uma validação final com mAP@0.5:0.95 = 0,833 (pequena diferença para o `evaluate.py`; não investigada).
+
+**Limites:** os mesmos do EXP-001 (teste = 1 participante, com 90 instâncias de bocejo; caixas derivadas de landmarks; estados encenados; sem `cabeca_inclinada`).
+
+**Artefatos:** baixados em `~/Documents/tcc/kaggle_v1` (fora do Git; contêm imagens de rostos em `*_batch*.jpg`, não enviar a IAs): `runs/dmd_v1/` (`results.csv`, `args.yaml`, `results.png`, `confusion_matrix*.png`, curvas, `weights/best.pt`), `runs/avaliacao/{val,test}/metricas.json`, `versoes.txt`. Pelo `results.csv`: 100 épocas, 2,50 h; melhor mAP@0.5:0.95 na época 67 (P 0,974, R 0,986, mAP@0.5 0,992, mAP@0.5:0.95 0,833); última época (100): P 0,973, R 0,977, mAP@0.5 0,991, mAP@0.5:0.95 0,830. Hiperparâmetros (`args.yaml`): AdamW automático (lr0 0,01 ignorado pelo modo auto), mosaic 1.0 (close_mosaic 10), degrees 5, fliplr 0,5, hsv_v 0,4, seed 0, AMP ligado.
+
+**Modelo no app:** `best.pt` copiado para `models/dmd_v1.pt`; `config.py` aponta para ele e usa `olhos_fechados`/`olhos_abertos`.
+
+**Verificação offline do detector do app** (`EyeDetector`, confiança 0,6, participante de teste `gA_5`, 1 frame a cada 3, só frames anotados como open/close): 1.222 frames; verdadeiro positivo 181, falso positivo 0, falso negativo 4, verdadeiro negativo 1.037 (precisão 1,000, recall 0,978, acurácia 0,997). Mede o app contra a anotação do DMD, em um único participante.
+
+---
+
+## Pendências em 06/10/2026 (entrega 10/10)
+
+- Baixar e registrar os resultados do EXP-002.
+- Capturas de `cabeca_inclinada` (Thiago, Kauã, Arthur) e treino v2 com as 4 classes.
+- `main.py` com câmera enviando eventos à API; dashboard (Kauã).
+- ESP32: cadeia Python → serial → placa e `latencia_esp32.py` (Arthur); fotos, BOM, pinout, esquemático.
+- Respostas do professor (hipóteses H1/H2/H4, backend, dados, autorização dos integrantes).
+- TCC: Resultados, Análise, Conclusões, Recomendações, Apêndices, Resumo; Guia do Usuário (PDF); vídeo; declaração de IA.
+- Commits pendentes: `main.py`, `detector.py`, `config.py`, `events.py`, `test_events.py`, `requirements.txt`, `benchmark.py`, `training/`, `docs/`.
+
+---
+
+## EXP-003 — Teste integrado do app com câmera (câmera → detector → eventos → API)
+
+**Data:** 07/10/2026. Notebook do usuário (Mac, CPU), webcam, `models/dmd_v1.pt`, API local (`uvicorn`), `config.py` com limiares 0,3 / 1,5 / 4 s.
+
+**Resultado (dados da API, `GET /api/v1/eventos`):** 6 eventos registrados, todos `FADIGA_OLHOS_FECHADOS`, 6 de 6 enviados da fila local (`edge.db`). Níveis: 1 baixo (duração 1.002 ms), 5 alto (4.369 a 11.535 ms, `alerta_emitido = true`). Confiança do modelo 0,88 a 0,92. Telemetria: `fps_operacional` 15,0 a 15,5; `latencia_inferencia_ms` 17,5 a 18,3 (CPU).
+
+**Observações:** o FPS operacional do laço completo (captura + inferência + desenho + janela) ficou em ~15, abaixo da meta do TCI (≥ 30 FPS); a latência de inferência isolada (~18 ms) está abaixo de 33 ms. Causa do FPS não investigada. Cenários ainda não exercitados neste teste: nível `medio` (1,5 a 4 s), reenvio após a API ficar offline, painel físico ESP32.
 
 ---
 

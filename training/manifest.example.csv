@@ -1,0 +1,4 @@
+video,subject,class,source,obs
+data/raw/proprio/s01/olhos_abertos_luz_normal.mp4,s01,olhos_abertos,proprio,luz_normal
+data/raw/proprio/s01/olhos_fechados_luz_normal.mp4,s01,olhos_fechados,proprio,luz_normal
+data/raw/proprio/s01/cabeca_inclinada_luz_normal.mp4,s01,cabeca_inclinada,proprio,luz_normal
