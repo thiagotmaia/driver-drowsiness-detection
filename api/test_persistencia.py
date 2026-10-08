@@ -55,6 +55,10 @@ api = subir_api()
 try:
     assert store.flush(post) == 1 and store.pendentes() == 0
     print("2. API de volta: reenvio OK (HTTP 201), sincronizado = 1")
+    store.add({**EV, "timestamp": "2026-09-01T10:00:00Z"})  # antes da viagem: API responde 409 (RN05)
+    store.add({**EV, "timestamp": "2026-10-08T15:00:00Z"})
+    assert store.flush(post) == 1 and store.pendentes() == 0 and store.rejeitados() == 1
+    print("2b. Evento sem viagem: HTTP 409 -> guardado como rejeitado (sincronizado = 2), o seguinte chegou")
 finally:
     api.terminate(); api.wait()
 
