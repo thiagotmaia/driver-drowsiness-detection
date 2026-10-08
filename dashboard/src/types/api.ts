@@ -30,6 +30,22 @@ export interface Metricas {
   por_nivel: Partial<Record<NivelFadiga, number>>
   por_hora: { hora: string; total: number }[]
   por_dispositivo: { id_dispositivo: string; total: number }[]
+  por_motorista: { motorista: string; total: number }[]
+}
+
+/** GET /api/v1/frota: um item por veículo (TCI, Tabela 6 — Status da Frota). */
+export interface FrotaItem {
+  id_veiculo: number
+  placa: string
+  prefixo: string
+  linha: string | null
+  status: string
+  em_viagem: boolean
+  id_viagem: number | null
+  motorista: string | null
+  ultimo_evento: { timestamp: string; evento_tipo: EventoTipo; nivel_fadiga: NivelFadiga } | null
+  // posição do evento mais recente que tinha GPS (pode ser mais antiga que o último evento)
+  ultima_posicao: { timestamp: string; latitude: number; longitude: number } | null
 }
 
 export interface DashboardData {
