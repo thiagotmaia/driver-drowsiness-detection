@@ -1,9 +1,9 @@
-MODEL_PATH = "models/dmd_v1.pt"
+MODEL_PATH = "models/dmd_v2.pt"
 CONF_THRESHOLD = 0.6
 
 ALARM_SOUND = "alarm.wav"
 
-# Classes do modelo models/dmd_v1.pt (treino EXP-002: olhos_abertos, olhos_fechados, bocejo, cabeca_inclinada).
+# Classes do modelo models/dmd_v2.pt (treino EXP-006: olhos_abertos, olhos_fechados, bocejo, cabeca_inclinada).
 CLOSED_CLASS = "olhos_fechados"
 OPEN_CLASS = "olhos_abertos"
 YAWN_CLASS = "bocejo"
@@ -22,6 +22,10 @@ ALERT_TIME = 4
 # Comunicação com o ESP32.
 SERIAL_BAUDRATE = 115200
 ESP32_USB_HINT = "CP210"  # ajustar para o chip USB-serial real da placa (ex.: "CH340")
+
+# Latência do alerta (Tabela 3 do TCI): arquivo JSONL com uma linha por troca de estado; vazio desativa.
+# Resumo: python latencia_alerta.py
+ALERT_LATENCY_LOG = ""
 
 # Envio de eventos para a API (vazio desativa). Eventos ficam em EDGE_DB até serem enviados.
 API_URL = "http://localhost:8000"
