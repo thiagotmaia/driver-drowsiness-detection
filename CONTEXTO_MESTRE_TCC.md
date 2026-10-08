@@ -1045,6 +1045,16 @@ ML não é coleta de dataset novo, e sim validar o modelo de olhos existente com
 
 ---
 
+## DEC-013 — YawDD fora da avaliação (08/10/2026)
+
+**Contexto:** a DEC-011 previa o YawDD como base adicional. Em 08/10 ele foi reavaliado só como conjunto de **avaliação externa** (sem retreino): C4 bocejo × fala (vídeos Mirror `Talking`/`Yawning`) e C3 óculos (`NoGlasses`/`Glasses`/`SunGlasses`), para YOLO e MAR.
+
+**Decisão:** o grupo não conseguiu baixar o arquivo no IEEE DataPort dentro do prazo; o YawDD fica fora do TC II. Não é requisito eliminatório.
+
+**Consequências para o texto:** (1) Metodologia: dizer que o YawDD, previsto no TCI, não foi usado, e que toda a avaliação do modelo é no DMD (treino e teste na mesma base; teste com 2 participantes). (2) Resultados: C3/CT07 (óculos) e C4 (bocejo × fala) como **não executados**; C2/CT08 (baixa iluminação) idem, salvo gravação própria. (3) Recomendações: validação externa em outra base (YawDD) como trabalho futuro.
+
+---
+
 # 34. Hardware atual
 
 ## Adquirido
