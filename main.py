@@ -129,6 +129,7 @@ while True:
         alert.play()
 
     state = compute_fatigue_state(is_closed, timer)
+    hardware.poll_gps()  # posição do NEO-6M, se ligado ao ESP32 (antes do send_state, que pode limpar o buffer)
     # Atraso de amostragem: quanto o tempo de olhos fechados já passou do limiar quando o frame percebeu a troca.
     limiar = {"1": config.BLINK_IGNORE_TIME, "2": config.ATTENTION_TIME, "3": config.ALERT_TIME}.get(state)
     hardware.send_state(state, t_frame, {"ms_apos_limiar": round((timer - limiar) * 1000, 1) if limiar else None,
@@ -151,6 +152,7 @@ while True:
                 "alerta_emitido": ev["alerta"],
                 "alerta_duracao_ms": max(ev["duracao_ms"] - config.ALERT_TIME * 1000, 0) if ev["alerta"] else None,
                 "telemetria": telemetria,
+                "localizacao": hardware.localizacao(),  # None sem GPS ou sem fix
             })
 
     # DESENHO INTERFACE (CHAMADA SEM EAR)

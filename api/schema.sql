@@ -48,8 +48,14 @@ CREATE TABLE IF NOT EXISTS evento_fadiga (
   -- extensões em relação ao dicionário do TCI (payload da Listagem 1: duração e telemetria)
   duracao_ms             INTEGER NOT NULL CHECK (duracao_ms >= 0),
   fps_operacional        DECIMAL(6,2),
-  latencia_inferencia_ms DECIMAL(8,2)
+  latencia_inferencia_ms DECIMAL(8,2),
+  -- extensão: posição do GPS NEO-6M ligado ao ESP32 no instante do evento (NULL sem GPS ou sem fix)
+  latitude               DECIMAL(9,6) CHECK (latitude BETWEEN -90 AND 90),
+  longitude              DECIMAL(9,6) CHECK (longitude BETWEEN -180 AND 180)
 );
+-- bancos criados antes da extensão de GPS
+ALTER TABLE evento_fadiga ADD COLUMN IF NOT EXISTS latitude  DECIMAL(9,6) CHECK (latitude BETWEEN -90 AND 90);
+ALTER TABLE evento_fadiga ADD COLUMN IF NOT EXISTS longitude DECIMAL(9,6) CHECK (longitude BETWEEN -180 AND 180);
 CREATE INDEX IF NOT EXISTS idx_evento_data_hora ON evento_fadiga (data_hora);
 CREATE INDEX IF NOT EXISTS idx_evento_viagem ON evento_fadiga (id_viagem);
 CREATE INDEX IF NOT EXISTS idx_evento_dispositivo ON evento_fadiga (id_dispositivo);

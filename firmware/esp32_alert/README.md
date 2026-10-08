@@ -17,6 +17,15 @@ Não roda o modelo de IA — só reage a um comando já decidido pela aplicaçã
 - GPIO27 → LED vermelho (via resistor 220Ω)
 - GPIO26 → Buzzer (PWM)
 
+GPS NEO-6M (GY-GPS6MV2), opcional:
+
+- VCC → 3V3 (ou VIN 5 V; o módulo tem regulador) · GND → GND
+- TX do GPS → GPIO16 (RX2) · RX do GPS → GPIO17 (TX2) · UART2 a 9600 baud
+
+O firmware lê as sentenças `$GPRMC`/`$GNRMC` (`gps.py`) e manda ao notebook `GPS,lat,lon` a cada 2 s quando há fix,
+ou `GPS,sem_fix` quando o módulo fala NMEA mas ainda não achou satélites. Sem o módulo ligado, nada muda.
+Primeiro fix: de ~30 s a alguns minutos, com a antena voltada para o céu (perto da janela ou ao ar livre).
+
 GPIO12 é um strapping pin do ESP32 (influencia o modo de boot). Com um LED + resistor de
 220Ω o risco é baixo, mas ao montar na placa física teste o boot com o circuito conectado
 antes de dar como definitivo; se causar problema, mover para outro GPIO (ex. 25 ou 33).
@@ -30,8 +39,10 @@ antes de dar como definitivo; se causar problema, mover para outro GPIO (ex. 25 
 
 ## Testar na placa física
 
-Gravar o firmware MicroPython no ESP32 (uma vez, via `esptool`) e copiar este `main.py`
-para a placa (ex. com `mpremote` ou `ampy`). Depois, `hardware.py` na raiz do projeto Python
+Gravar o firmware MicroPython no ESP32 (uma vez, via `esptool`) e copiar `gps.py` e `main.py`
+para a placa: `mpremote cp firmware/esp32_alert/gps.py :gps.py + cp firmware/esp32_alert/main.py :main.py`.
+Testar o leitor NMEA no computador: `python firmware/esp32_alert/test_gps.py`.
+Ver o GPS sem a aplicação: `mpremote` (abre o REPL serial) e esperar as linhas `GPS,...`. Depois, `hardware.py` na raiz do projeto Python
 envia o mesmo protocolo (`"0"`-`"3"` + newline) pela porta serial USB.
 
 ## Teste de bancada (placa física)
