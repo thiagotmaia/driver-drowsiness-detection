@@ -57,5 +57,5 @@ out = {
     },
     "observacao": "FPS considera só detect() (inferência + desenho); não inclui captura da câmera nem cv2.imshow.",
 }
-json.dump(out, open(args.out, "w"), indent=1, ensure_ascii=False)
+json.dump(out, open(args.out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 print(json.dumps(out, indent=1, ensure_ascii=False))

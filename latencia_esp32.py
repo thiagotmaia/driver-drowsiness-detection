@@ -52,5 +52,5 @@ out = {
                     "min": ms_sorted[0], "max": ms_sorted[-1]},
     "observacao": "Do envio até a 1ª linha de resposta; não inclui o tempo físico de LED/buzzer.",
 }
-json.dump(out, open(args.out, "w"), indent=1, ensure_ascii=False)
+json.dump(out, open(args.out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 print(json.dumps(out, indent=1, ensure_ascii=False))
