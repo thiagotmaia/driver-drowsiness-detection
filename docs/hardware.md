@@ -17,6 +17,7 @@
 | LED vermelho | ____ | 1 | ____ | Fadiga grave / dormindo |
 | Resistor | ____ Ω | 3 | - | Limita a corrente de cada LED (diagrama: 220 Ω) |
 | Buzzer | ____ (ativo ou passivo?) | 1 | ____ | Bipe a 1000 Hz (grave) e 2000 Hz (dormindo) via PWM |
+| Módulo GPS | GY-GPS6MV2 (u-blox NEO-6M, antena cerâmica externa) | 1 | 3,3–5 V | Posição do veículo enviada com cada evento |
 | Cabo USB | ____ | 1 | 5 V | Alimentação e serial com o notebook |
 | Protoboard / jumpers | ____ | - | - | Ligações |
 
@@ -28,7 +29,10 @@
 | GPIO14 | LED amarelo (via resistor) | |
 | GPIO27 | LED vermelho (via resistor) | |
 | GPIO26 | Buzzer (PWM) | |
-| GND | Cátodos dos LEDs e terra do buzzer | |
+| GPIO16 (RX2) | TX do GPS | UART2, 9600 baud |
+| GPIO17 (TX2) | RX do GPS | |
+| 3V3 | VCC do GPS | ou VIN 5 V |
+| GND | Cátodos dos LEDs, terra do buzzer e GND do GPS | |
 | TX/RX (USB) | Notebook, 115200 baud | Serial do protocolo `0` a `3` |
 
 ## 4. Alimentação (medir com multímetro)
@@ -46,6 +50,7 @@
 - [ ] Foto geral da bancada
 - [ ] Vídeo: cada estado 0 a 3 acionando LED e buzzer
 - [ ] Vídeo: app (`python main.py`) fechando os olhos e o painel reagindo
+- [ ] Foto do GPS ligado e tela com linhas `GPS,lat,lon` (fix obtido; anotar tempo até o 1º fix e local)
 - [ ] Resultado de `python latencia_esp32.py --n 50` (arquivo `latencia_esp32.json`) e o computador usado
 
 ## 8. Procedimento de teste da placa

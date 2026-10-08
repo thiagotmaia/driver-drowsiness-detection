@@ -42,6 +42,11 @@ class Telemetria(BaseModel):
     latencia_inferencia_ms: float | None = None
 
 
+class Localizacao(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
 class EventoIn(BaseModel):
     id_dispositivo: str = Field(min_length=1, max_length=50, description="número de série do dispositivo")
     timestamp: datetime
@@ -52,6 +57,7 @@ class EventoIn(BaseModel):
     alerta_emitido: bool = False
     alerta_duracao_ms: float | None = Field(default=None, ge=0)
     telemetria: Telemetria = Telemetria()
+    localizacao: Localizacao | None = None  # GPS do ESP32; None sem GPS ou sem fix
 
 
 def utc_naive(ts: datetime) -> datetime:
@@ -74,6 +80,7 @@ def to_json(r):
         "timestamp": r["data_hora"].strftime("%Y-%m-%dT%H:%M:%SZ"), "evento_tipo": r["tipo_evento"], "nivel_fadiga": r["nivel_fadiga"],
         "duracao_ms": float(r["duracao_ms"]), "confiabilidade_modelo": f(r["confianca_modelo"]), "alerta_emitido": r["alerta_emitido"],
         "telemetria": {"fps_operacional": f(r["fps_operacional"]), "latencia_inferencia_ms": f(r["latencia_inferencia_ms"])},
+        "localizacao": None if r["latitude"] is None else {"latitude": f(r["latitude"]), "longitude": f(r["longitude"])},
     }
 
 
@@ -93,11 +100,12 @@ def criar_evento(e: EventoIn):
         fechados = round(e.duracao_ms / 1000, 2) if e.evento_tipo == "FADIGA_OLHOS_FECHADOS" else None
         evento = con.execute(
             "INSERT INTO evento_fadiga (id_viagem, id_dispositivo, data_hora, tipo_evento, nivel_fadiga, tempo_olhos_fechados,"
-            " confianca_modelo, alerta_emitido, enviado_api, data_envio_api, duracao_ms, fps_operacional, latencia_inferencia_ms)"
-            " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,TRUE,%s,%s,%s,%s) RETURNING id_evento",
+            " confianca_modelo, alerta_emitido, enviado_api, data_envio_api, duracao_ms, fps_operacional, latencia_inferencia_ms,"
+            " latitude, longitude) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,TRUE,%s,%s,%s,%s,%s,%s) RETURNING id_evento",
             (viagem["id_viagem"], disp["id_dispositivo"], ts, e.evento_tipo, e.nivel_fadiga, fechados, e.confiabilidade_modelo,
              e.alerta_emitido, datetime.now(timezone.utc).replace(tzinfo=None), round(e.duracao_ms), e.telemetria.fps_operacional,
-             e.telemetria.latencia_inferencia_ms)).fetchone()
+             e.telemetria.latencia_inferencia_ms, e.localizacao and e.localizacao.latitude,
+             e.localizacao and e.localizacao.longitude)).fetchone()
         if e.alerta_emitido:
             ms_ate_alerta = e.duracao_ms - (e.alerta_duracao_ms or 0)
             con.execute(
@@ -147,3 +155,36 @@ def resumo():
             "por_motorista": [{"motorista": k, "total": n} for k, n in
                               agrupar(con, "m.nome", "JOIN viagem v ON v.id_viagem = e.id_viagem JOIN motorista m ON m.id_motorista = v.id_motorista")],
         }
+
+
+FROTA = """
+SELECT ve.id_veiculo, ve.placa, ve.prefixo, ve.linha, ve.status, vi.id_viagem, m.nome AS motorista,
+       ue.data_hora AS ultimo_evento_em, ue.tipo_evento, ue.nivel_fadiga,
+       up.data_hora AS posicao_em, up.latitude, up.longitude
+FROM veiculo ve
+LEFT JOIN LATERAL (SELECT * FROM viagem v WHERE v.id_veiculo = ve.id_veiculo AND v.data_fim IS NULL
+                   ORDER BY v.data_inicio DESC LIMIT 1) vi ON TRUE
+LEFT JOIN motorista m ON m.id_motorista = vi.id_motorista
+LEFT JOIN LATERAL (SELECT e.* FROM evento_fadiga e JOIN viagem v ON v.id_viagem = e.id_viagem
+                   WHERE v.id_veiculo = ve.id_veiculo ORDER BY e.data_hora DESC, e.id_evento DESC LIMIT 1) ue ON TRUE
+LEFT JOIN LATERAL (SELECT e.* FROM evento_fadiga e JOIN viagem v ON v.id_viagem = e.id_viagem
+                   WHERE v.id_veiculo = ve.id_veiculo AND e.latitude IS NOT NULL
+                   ORDER BY e.data_hora DESC, e.id_evento DESC LIMIT 1) up ON TRUE
+ORDER BY ve.prefixo
+"""
+
+
+@app.get("/api/v1/frota")
+def frota():
+    """Tabela 6 (Status da Frota): veículos, viagem aberta e motorista, último evento e última posição de GPS recebida."""
+    iso = lambda d: None if d is None else d.strftime("%Y-%m-%dT%H:%M:%SZ")
+    with connect() as con:
+        rows = con.execute(FROTA).fetchall()
+    return {"itens": [{
+        "id_veiculo": r["id_veiculo"], "placa": r["placa"], "prefixo": r["prefixo"], "linha": r["linha"], "status": r["status"],
+        "em_viagem": r["id_viagem"] is not None, "id_viagem": r["id_viagem"], "motorista": r["motorista"],
+        "ultimo_evento": None if r["ultimo_evento_em"] is None else
+        {"timestamp": iso(r["ultimo_evento_em"]), "evento_tipo": r["tipo_evento"], "nivel_fadiga": r["nivel_fadiga"]},
+        "ultima_posicao": None if r["latitude"] is None else
+        {"timestamp": iso(r["posicao_em"]), "latitude": float(r["latitude"]), "longitude": float(r["longitude"])},
+    } for r in rows]}

@@ -13,6 +13,7 @@ import time
 import serial
 
 import config
+from hardware import ler_resposta
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", default="", help="porta serial; vazio = detectar a placa")
@@ -38,7 +39,7 @@ for i in range(args.n):
     estado = "0123"[i % 4]
     t0 = time.perf_counter()
     ser.write((estado + "\n").encode())
-    resposta = ser.readline()
+    resposta = ler_resposta(ser, estado)  # pula eco do REPL e linhas "GPS,..."
     dt = (time.perf_counter() - t0) * 1000
     if not resposta:
         raise SystemExit(f"Sem resposta da placa ao comando {estado!r} (comando {i + 1}). Firmware 'main.py' está rodando?")
