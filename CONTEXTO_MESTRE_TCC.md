@@ -1277,7 +1277,19 @@ Descartados: 7 sem rosto, 1.103 bocejo com boca fechada (MAR < 0,3).
 
 **O que mede:** do envio do estado até a primeira linha de resposta do firmware (USB-serial + processamento na placa). Não inclui captura, inferência (EXP-003: 17,5 a 18,3 ms na CPU do Mac), laço do app (~15 FPS) nem o tempo físico de LED/buzzer. O TCI (Tabela 3) define latência do alerta como detecção do gatilho até acionamento do LED/buzzer; o intervalo completo ainda não foi medido.
 
-**Pendente:** modelo do computador, versão do Python e chip USB-serial usados pelo Arthur; arquivo `latencia_esp32.json`; repetir com n maior; medir captura → envio dentro do app.
+**Nota (08/10/2026):** o `latencia_esp32.json` que estava na `main` (média 63,29 ms; mínimo 0,21 ms; máximo 710,96 ms) foi substituído pela execução válida (50 comandos: média 10,07 ms; mediana 9,54 ms; p95 13,20 ms; mínimo 7,76 ms; máximo 15,68 ms). A primeira execução parece não ter medido uma volta real pela serial (hipótese não verificada: firmware `main.py` ainda não rodando e eco do REPL). Os scripts passaram a gravar JSON em UTF-8 (no Windows os acentos estavam corrompidos).\n\n**Pendente:** modelo do computador, versão do Python e chip USB-serial usados pelo Arthur; repetir com n maior; medir captura → envio dentro do app.
+
+---
+
+## EXP-006 — Treino v2 no Kaggle (DMD, olhos e bocejo, 100 épocas) — EM EXECUÇÃO
+
+**Início:** 07/10/2026 ~23:46 (horário de Brasília). Notebook `thiagotmaia/treino-dmd-v2`, enviado e disparado pelo CLI (`kaggle kernels push -p training/kaggle`); código em `training/kaggle/`. Dataset privado `thiagotmaia/tcc-treino-dmd-v2` (relatório interno confirmado como v2: 11.573 / 2.810 / 1.570 imagens). Divisão por participante ~71,6 / 17,8 / 10,6% dos frames amostrados (8 / 3 / 2 participantes). Rótulos de cabeça lateral removidos do pacote; a classe `cabeca_inclinada` existe no `data.yaml` sem exemplos.
+
+**Trava:** a célula 2 aborta se as contagens de imagens não forem as esperadas. Status `RUNNING` por mais de 6 min após o início (sem erro precoce).
+
+**Configuração:** YOLOv8n, 640 px, batch 16, 100 épocas, `--device 0` (GPU do Kaggle), mesma configuração do EXP-002. Estimativa ~3 h (a medir).
+
+**Para recuperar o resultado:** `kaggle kernels status thiagotmaia/treino-dmd-v2`; quando COMPLETE: `kaggle kernels output thiagotmaia/treino-dmd-v2 -p ~/Documents/tcc/kaggle_v2`. Artefatos esperados: `runs/dmd_v2/` (results.csv, args.yaml, gráficos, weights), `runs/avaliacao_v2/{val,test}/metricas.json`, `versoes.txt`.
 
 ---
 
