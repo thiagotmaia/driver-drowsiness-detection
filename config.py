@@ -1,9 +1,9 @@
-MODEL_PATH = "models/dmd_v1.pt"
+MODEL_PATH = "models/dmd_v2.pt"
 CONF_THRESHOLD = 0.6
 
 ALARM_SOUND = "alarm.wav"
 
-# Classes do modelo models/dmd_v1.pt (treino EXP-002: olhos_abertos, olhos_fechados, bocejo, cabeca_inclinada).
+# Classes do modelo models/dmd_v2.pt (treino EXP-006: olhos_abertos, olhos_fechados, bocejo, cabeca_inclinada).
 CLOSED_CLASS = "olhos_fechados"
 OPEN_CLASS = "olhos_abertos"
 YAWN_CLASS = "bocejo"

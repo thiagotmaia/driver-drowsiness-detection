@@ -1281,15 +1281,37 @@ Descartados: 7 sem rosto, 1.103 bocejo com boca fechada (MAR < 0,3).
 
 ---
 
-## EXP-006 — Treino v2 no Kaggle (DMD, olhos e bocejo, 100 épocas) — EM EXECUÇÃO
+## EXP-006 — Treino v2 no Kaggle (DMD, olhos e bocejo, 100 épocas) — CONCLUÍDO
 
-**Início:** 07/10/2026 ~23:46 (horário de Brasília). Notebook `thiagotmaia/treino-dmd-v2`, enviado e disparado pelo CLI (`kaggle kernels push -p training/kaggle`); código em `training/kaggle/`. Dataset privado `thiagotmaia/tcc-treino-dmd-v2` (relatório interno confirmado como v2: 11.573 / 2.810 / 1.570 imagens). Divisão por participante ~71,6 / 17,8 / 10,6% dos frames amostrados (8 / 3 / 2 participantes). Rótulos de cabeça lateral removidos do pacote; a classe `cabeca_inclinada` existe no `data.yaml` sem exemplos.
+**Data:** 07-08/10/2026. Notebook `thiagotmaia/treino-dmd-v2`, enviado e disparado pelo CLI (`kaggle kernels push -p training/kaggle`); código em `training/kaggle/`. Dataset privado `thiagotmaia/tcc-treino-dmd-v2` (v2: 11.573 / 2.810 / 1.570 imagens; 8 / 3 / 2 participantes; ~71,6 / 17,8 / 10,6% dos frames amostrados). Rótulos de cabeça lateral removidos do pacote; a classe `cabeca_inclinada` existe no `data.yaml` sem exemplos.
 
-**Trava:** a célula 2 aborta se as contagens de imagens não forem as esperadas. Status `RUNNING` por mais de 6 min após o início (sem erro precoce).
+**Software/hardware:** YOLOv8n (72 camadas, 3.006.428 parâmetros, 8,1 GFLOPs), 640 px, batch 16, 100 épocas, `--device 0` (GPU do Kaggle), Ultralytics 8.4.174, Python 3.13.15, PyTorch 2.11.0+cu128. Treino: 2,586 h. Status final `COMPLETE`.
 
-**Configuração:** YOLOv8n, 640 px, batch 16, 100 épocas, `--device 0` (GPU do Kaggle), mesma configuração do EXP-002. Estimativa ~3 h (a medir).
+**Métricas (avaliação com `evaluate.py`, valor bruto):**
 
-**Para recuperar o resultado:** `kaggle kernels status thiagotmaia/treino-dmd-v2`; quando COMPLETE: `kaggle kernels output thiagotmaia/treino-dmd-v2 -p ~/Documents/tcc/kaggle_v2`. Artefatos esperados: `runs/dmd_v2/` (results.csv, args.yaml, gráficos, weights), `runs/avaliacao_v2/{val,test}/metricas.json`, `versoes.txt`.
+| Conjunto | Imagens / instâncias | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|---|
+| Validação (3 participantes) | 2.810 / 5.779 | 0,963 | 0,960 | 0,986 | 0,800 |
+| Teste (2 participantes) | 1.570 / 3.255 | 0,954 | 0,966 | 0,985 | 0,824 |
+
+| Classe | Conjunto | Instâncias | Precision | Recall | F1 | mAP@0.5 |
+|---|---|---|---|---|---|---|
+| olhos_abertos | val | 3.620 | 0,929 | 0,985 | 0,956 | 0,987 |
+| olhos_fechados | val | 1.784 | 0,995 | 0,949 | 0,971 | 0,990 |
+| bocejo | val | 375 | 0,965 | 0,947 | 0,956 | 0,980 |
+| olhos_abertos | teste | 2.130 | 0,937 | 1,000 | 0,968 | 0,993 |
+| olhos_fechados | teste | 938 | 0,995 | 0,898 | 0,944 | 0,993 |
+| bocejo | teste | 187 | 0,930 | 0,999 | 0,964 | 0,968 |
+
+Latência de inferência na GPU do Kaggle (imagem a imagem, 195 amostras): validação média 6,0 ms / p95 8,4 ms; teste média 5,5 ms / p95 6,1 ms.
+
+**Pelo `results.csv`:** melhor época (critério do Ultralytics) 51: P 0,963, R 0,961, mAP@0.5 0,986, mAP@0.5:0.95 0,799; última época (100): P 0,960, R 0,955, mAP@0.5 0,972, mAP@0.5:0.95 0,783. Hiperparâmetros (`args.yaml`): `optimizer=auto` (o log registra MuSGD lr 0,01, momentum 0,9; o EXP-002 registrou AdamW, não investigado), mosaic 1.0 (close_mosaic 10), degrees 5, fliplr 0,5, hsv_v 0,4, seed 0, AMP ligado. O `yolo26n.pt` baixado no Kaggle serve só ao teste de AMP do Ultralytics, não foi usado no treino.
+
+**Limites:** sem `cabeca_inclinada` (0 exemplos); teste = 2 participantes; caixas derivadas de landmarks; estados encenados.
+
+**Artefatos:** `kaggle kernels output thiagotmaia/treino-dmd-v2 -p ~/Documents/tcc/kaggle_v2` (fora do Git; `*_batch*.jpg` contêm rostos, não enviar a IAs): `runs/dmd_v2/` (`results.csv`, `args.yaml`, `results.png`, `confusion_matrix*.png`, curvas, `weights/best.pt`), `runs/avaliacao_v2/{val,test}/metricas.json`, `versoes.txt`, `treino-dmd-v2.log`.
+
+**Modelo no app:** `best.pt` copiado para `models/dmd_v2.pt` (SHA-256 `7466ceb887e344f38b1384fff5882e13fb8ea6d11fdd8a8f5bb913eb838488a5`); `config.py` aponta para ele. `models/dmd_v1.pt` mantido para comparação.
 
 ---
 
