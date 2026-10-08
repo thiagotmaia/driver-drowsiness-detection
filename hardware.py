@@ -7,6 +7,32 @@ from serial.tools import list_ports
 import config
 
 
+GPS_VALIDADE_S = 10  # posição mais velha que isso não vai no evento
+
+
+def ler_resposta(ser, state):
+    """Primeira linha do firmware que responde ao comando: pula o eco do REPL e as linhas "GPS,..." (até 5 linhas)."""
+    for _ in range(5):
+        linha = ser.readline()
+        if not linha:
+            return b""
+        if linha.strip() != state.encode() and not linha.startswith(b"GPS,"):
+            return linha
+    return b""
+
+
+def ler_linha_gps(linha):
+    """b"GPS,-23.550000,-46.630000" -> (-23.55, -46.63); "GPS,sem_fix" ou outra linha -> None."""
+    partes = linha.decode(errors="replace").strip().split(",")
+    if len(partes) != 3 or partes[0] != "GPS":
+        return None
+    try:
+        lat, lon = float(partes[1]), float(partes[2])
+    except ValueError:
+        return None
+    return (lat, lon) if -90 <= lat <= 90 and -180 <= lon <= 180 else None
+
+
 class AlertHardware:
     """
     Envia o estado de fadiga para o ESP32 via serial.
@@ -19,6 +45,7 @@ class AlertHardware:
         self.port = port or self._detect_port()
         self.connection = None
         self._last_state = None
+        self._gps = None  # (lat, lon, time.time() da leitura)
 
         if self.port:
             try:
@@ -57,9 +84,7 @@ class AlertHardware:
             if medir:
                 # O firmware imprime depois de acionar LED/buzzer: a resposta marca o acionamento (+ volta pela serial).
                 # ponytail: readline bloqueia o laço só nas trocas de estado (~10 ms, EXP-005).
-                resposta = self.connection.readline()
-                if resposta.strip() == state.encode():  # eco do comando (REPL), não é a resposta do firmware
-                    resposta = self.connection.readline()
+                resposta = ler_resposta(self.connection, state)
                 t_fim = time.perf_counter()
                 linha = {"estado": state, "ms_frame_ate_resposta": (t_fim - t_frame) * 1000,
                          "ms_serial": (t_fim - t_envio) * 1000, "resposta": resposta.decode(errors="replace").strip(),
@@ -68,6 +93,21 @@ class AlertHardware:
                     f.write(json.dumps(linha, ensure_ascii=False) + "\n")
         else:
             print(f"[hardware][dry-run] estado enviado ao ESP32: {state}")
+
+    def poll_gps(self):
+        """Lê, sem bloquear, as linhas que o firmware já mandou e guarda a última posição GPS. Chamar a cada frame."""
+        if not (self.connection and self.connection.is_open):
+            return
+        while self.connection.in_waiting:
+            pos = ler_linha_gps(self.connection.readline())
+            if pos:
+                self._gps = (*pos, time.time())
+
+    def localizacao(self):
+        """{"latitude", "longitude"} da última posição com menos de GPS_VALIDADE_S; None sem GPS ou sem fix."""
+        if self._gps and time.time() - self._gps[2] <= GPS_VALIDADE_S:
+            return {"latitude": self._gps[0], "longitude": self._gps[1]}
+        return None
 
     def close(self):
         if self.connection and self.connection.is_open:
