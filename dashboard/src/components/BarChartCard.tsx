@@ -6,11 +6,11 @@ interface Props {
   titulo: string
   Icon: LucideIcon
   dados: { [chave: string]: string | number }[]
-  chaveX: string // "hora" ou "id_dispositivo"
+  chaveX: string // "hora" ou "motorista"
   cor: string
 }
 
-/** Gráfico de barras genérico: usado para "Eventos por Hora" e "Eventos por Dispositivo". */
+/** Gráfico de barras genérico: usado para "Eventos por Hora" e "Eventos por Motorista". */
 export default function BarChartCard({ titulo, Icon, dados, chaveX, cor }: Props) {
   return (
     <Panel titulo={titulo} Icon={Icon}>
