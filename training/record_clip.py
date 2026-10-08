@@ -12,7 +12,7 @@ import cv2
 TEXTOS = {
     "olhos_abertos": "Olhe para a camera e pisque normalmente",
     "olhos_fechados": "Feche os olhos ~3 s, abra ~1 s, repita",
-    "cabeca_inclinada": "Olhos ABERTOS. Orelha ao ombro ~3 s de cada lado, volte ao centro entre eles",
+    "cabeca_inclinada": "CABECA PARA BAIXO (queixo no peito) ~3 s, volte ao centro, repita",
 }
 
 ap = argparse.ArgumentParser()
