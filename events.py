@@ -52,30 +52,44 @@ class DurationTracker:
 
 
 class EventStore:
-    """Fila persistente em SQLite: o evento é gravado antes de ser enviado, então nada se perde offline (RN06/RN09)."""
+    """Fila persistente em SQLite: o evento é gravado antes de ser enviado, então nada se perde offline (RN06/RN09).
+
+    Tabela Local_EventoFadiga do TCI (seção 3.7). `id_viagem` fica NULL: quem resolve a viagem ativa é a API (RN05).
+    `payload` é coluna extra: guarda o JSON completo (nível, alerta, telemetria) para o reenvio ser idêntico."""
 
     def __init__(self, path):
         self.con = sqlite3.connect(path)
-        self.con.execute("CREATE TABLE IF NOT EXISTS eventos_locais "
-                         "(id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL, enviado INTEGER NOT NULL DEFAULT 0)")
+        self.con.execute("CREATE TABLE IF NOT EXISTS Local_EventoFadiga ("
+                         "id_evento_local INTEGER PRIMARY KEY AUTOINCREMENT, id_viagem INTEGER, data_hora TEXT NOT NULL,"
+                         " tipo_evento TEXT NOT NULL, duracao_ms REAL, confianca REAL,"
+                         " sincronizado INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL)")
+        # edge.db antigo (fila eventos_locais): migra o que ainda não foi enviado.
+        if self.con.execute("SELECT 1 FROM sqlite_master WHERE name = 'eventos_locais'").fetchone():
+            for (payload,) in self.con.execute("SELECT payload FROM eventos_locais WHERE enviado = 0 ORDER BY id").fetchall():
+                self.add(json.loads(payload))
+            self.con.execute("UPDATE eventos_locais SET enviado = 1")
         self.con.commit()
 
     def add(self, payload):
-        self.con.execute("INSERT INTO eventos_locais (payload) VALUES (?)", (json.dumps(payload),))
+        tipo = payload.get("evento_tipo", "").removeprefix("FADIGA_").lower()  # FADIGA_OLHOS_FECHADOS -> olhos_fechados
+        self.con.execute("INSERT INTO Local_EventoFadiga (data_hora, tipo_evento, duracao_ms, confianca, payload)"
+                         " VALUES (?, ?, ?, ?, ?)", (payload.get("timestamp", ""), tipo, payload.get("duracao_ms"),
+                                                     payload.get("confiabilidade_modelo"), json.dumps(payload)))
         self.con.commit()
 
     def pendentes(self):
-        return self.con.execute("SELECT COUNT(*) FROM eventos_locais WHERE enviado = 0").fetchone()[0]
+        return self.con.execute("SELECT COUNT(*) FROM Local_EventoFadiga WHERE sincronizado = 0").fetchone()[0]
 
     def flush(self, post):
         """Envia em ordem; para no primeiro erro. Devolve quantos foram enviados."""
         enviados = 0
-        for id_, payload in self.con.execute("SELECT id, payload FROM eventos_locais WHERE enviado = 0 ORDER BY id").fetchall():
+        for id_, payload in self.con.execute("SELECT id_evento_local, payload FROM Local_EventoFadiga"
+                                             " WHERE sincronizado = 0 ORDER BY id_evento_local").fetchall():
             try:
                 post(json.loads(payload))
             except Exception:
                 break
-            self.con.execute("UPDATE eventos_locais SET enviado = 1 WHERE id = ?", (id_,))
+            self.con.execute("UPDATE Local_EventoFadiga SET sincronizado = 1 WHERE id_evento_local = ?", (id_,))
             self.con.commit()
             enviados += 1
         return enviados

@@ -1039,7 +1039,9 @@ ML não é coleta de dataset novo, e sim validar o modelo de olhos existente com
 
 **Teste:** `python api/test_api.py` (banco separado `drowsiness_test`) valida contrato, RN05, alerta, UNIQUE/FK, métricas e CORS. Fumaça fim a fim com o `EventSender` do app: evento chegou ao PostgreSQL.
 
-**Pendente:** `edge.db` ainda não segue a tabela `Local_EventoFadiga` do TCI; teste de persistência após queda de conexão (Tabela 5); docker-compose.yml existe só como alternativa documentada (não testado, Docker Desktop ausente).
+**Atualização (08/10/2026):** `edge.db` passou a usar a tabela `Local_EventoFadiga` do TCI (+ coluna `payload` com o JSON completo; `id_viagem` NULL, a API resolve a viagem; fila antiga `eventos_locais` migrada automaticamente). Teste da Tabela 5 com uvicorn e PostgreSQL reais: `api/test_persistencia.py` (API fora → evento guardado → API volta → 201 → API reinicia → GET 200), passou. Latência do alerta (Tabela 3) instrumentada no app: `config.ALERT_LATENCY_LOG` + `latencia_alerta.py` (frame → resposta do ESP32), ainda não executada com a placa.
+
+**Pendente:** docker-compose.yml existe só como alternativa documentada (não testado, Docker Desktop ausente).
 
 ---
 
@@ -1277,7 +1279,84 @@ Descartados: 7 sem rosto, 1.103 bocejo com boca fechada (MAR < 0,3).
 
 **O que mede:** do envio do estado até a primeira linha de resposta do firmware (USB-serial + processamento na placa). Não inclui captura, inferência (EXP-003: 17,5 a 18,3 ms na CPU do Mac), laço do app (~15 FPS) nem o tempo físico de LED/buzzer. O TCI (Tabela 3) define latência do alerta como detecção do gatilho até acionamento do LED/buzzer; o intervalo completo ainda não foi medido.
 
-**Pendente:** modelo do computador, versão do Python e chip USB-serial usados pelo Arthur; arquivo `latencia_esp32.json`; repetir com n maior; medir captura → envio dentro do app.
+**Nota (08/10/2026):** o `latencia_esp32.json` que estava na `main` (média 63,29 ms; mínimo 0,21 ms; máximo 710,96 ms) foi substituído pela execução válida (50 comandos: média 10,07 ms; mediana 9,54 ms; p95 13,20 ms; mínimo 7,76 ms; máximo 15,68 ms). A primeira execução parece não ter medido uma volta real pela serial (hipótese não verificada: firmware `main.py` ainda não rodando e eco do REPL). Os scripts passaram a gravar JSON em UTF-8 (no Windows os acentos estavam corrompidos).\n\n**Pendente:** modelo do computador, versão do Python e chip USB-serial usados pelo Arthur; repetir com n maior; medir captura → envio dentro do app.
+
+---
+
+## EXP-006 — Treino v2 no Kaggle (DMD, olhos e bocejo, 100 épocas) — CONCLUÍDO
+
+**Data:** 07-08/10/2026. Notebook `thiagotmaia/treino-dmd-v2`, enviado e disparado pelo CLI (`kaggle kernels push -p training/kaggle`); código em `training/kaggle/`. Dataset privado `thiagotmaia/tcc-treino-dmd-v2` (v2: 11.573 / 2.810 / 1.570 imagens; 8 / 3 / 2 participantes; ~71,6 / 17,8 / 10,6% dos frames amostrados). Rótulos de cabeça lateral removidos do pacote; a classe `cabeca_inclinada` existe no `data.yaml` sem exemplos.
+
+**Software/hardware:** YOLOv8n (72 camadas, 3.006.428 parâmetros, 8,1 GFLOPs), 640 px, batch 16, 100 épocas, `--device 0` (GPU do Kaggle), Ultralytics 8.4.174, Python 3.13.15, PyTorch 2.11.0+cu128. Treino: 2,586 h. Status final `COMPLETE`.
+
+**Métricas (avaliação com `evaluate.py`, valor bruto):**
+
+| Conjunto | Imagens / instâncias | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|---|
+| Validação (3 participantes) | 2.810 / 5.779 | 0,963 | 0,960 | 0,986 | 0,800 |
+| Teste (2 participantes) | 1.570 / 3.255 | 0,954 | 0,966 | 0,985 | 0,824 |
+
+| Classe | Conjunto | Instâncias | Precision | Recall | F1 | mAP@0.5 |
+|---|---|---|---|---|---|---|
+| olhos_abertos | val | 3.620 | 0,929 | 0,985 | 0,956 | 0,987 |
+| olhos_fechados | val | 1.784 | 0,995 | 0,949 | 0,971 | 0,990 |
+| bocejo | val | 375 | 0,965 | 0,947 | 0,956 | 0,980 |
+| olhos_abertos | teste | 2.130 | 0,937 | 1,000 | 0,968 | 0,993 |
+| olhos_fechados | teste | 938 | 0,995 | 0,898 | 0,944 | 0,993 |
+| bocejo | teste | 187 | 0,930 | 0,999 | 0,964 | 0,968 |
+
+Latência de inferência na GPU do Kaggle (imagem a imagem, 195 amostras): validação média 6,0 ms / p95 8,4 ms; teste média 5,5 ms / p95 6,1 ms.
+
+**Pelo `results.csv`:** melhor época (critério do Ultralytics) 51: P 0,963, R 0,961, mAP@0.5 0,986, mAP@0.5:0.95 0,799; última época (100): P 0,960, R 0,955, mAP@0.5 0,972, mAP@0.5:0.95 0,783. Hiperparâmetros (`args.yaml`): `optimizer=auto` (o log registra MuSGD lr 0,01, momentum 0,9; o EXP-002 registrou AdamW, não investigado), mosaic 1.0 (close_mosaic 10), degrees 5, fliplr 0,5, hsv_v 0,4, seed 0, AMP ligado. O `yolo26n.pt` baixado no Kaggle serve só ao teste de AMP do Ultralytics, não foi usado no treino.
+
+**Limites:** sem `cabeca_inclinada` (0 exemplos); teste = 2 participantes; caixas derivadas de landmarks; estados encenados.
+
+**Artefatos:** `kaggle kernels output thiagotmaia/treino-dmd-v2 -p ~/Documents/tcc/kaggle_v2` (fora do Git; `*_batch*.jpg` contêm rostos, não enviar a IAs): `runs/dmd_v2/` (`results.csv`, `args.yaml`, `results.png`, `confusion_matrix*.png`, curvas, `weights/best.pt`), `runs/avaliacao_v2/{val,test}/metricas.json`, `versoes.txt`, `treino-dmd-v2.log`.
+
+**Modelo no app:** `best.pt` copiado para `models/dmd_v2.pt` (SHA-256 `7466ceb887e344f38b1384fff5882e13fb8ea6d11fdd8a8f5bb913eb838488a5`); `config.py` aponta para ele. `models/dmd_v1.pt` mantido para comparação.
+
+---
+
+## EXP-007 — Verificação do v2 no Mac: benchmark na CPU, decisão do app e matriz de confusão
+
+**Data:** 08/10/2026. Máquina: MacBook Apple M5, 16 GB, macOS 26.6.2, **na bateria**; Python 3.14.7, torch 2.14.0, Ultralytics 8.4.144, inferência na CPU. Modelo `models/dmd_v2.pt`. Participantes de teste do v2: `gA_5` e `gZ_37` (pelos nomes dos arquivos em `data/yolo_v2/test`).
+
+**(a) Benchmark na CPU** (`python benchmark.py --video <gA_5 rgb_face.mp4> --frames 300`, 10 frames de aquecimento; saída `runs/benchmark_v2_cpu.json`): inferência média 15,18 ms, mediana 15,06, p95 16,10, mín. 14,16, máx. 18,42; `detect()` completo (inferência + desenho) média 16,04 ms, p95 17,02; 62,3 FPS só de detecção (sem captura da câmera nem `imshow`).
+
+**(b) Decisão do app contra a anotação do DMD** (`python training/verify_app.py --root ~/Documents/tcc/dmd --model <modelo> --only gA_5,gZ_37`; `EyeDetector`, confiança 0,6, 1 frame a cada 3, só frames com olho anotado aberto/fechado e sem oclusão; saída `runs/verify_app_{v1,v2}.json`). O script reproduz exatamente a verificação do EXP-002 (v1 em gA_5: 181 / 0 / 4 / 1.037).
+
+| Modelo | Participante | Sinal | VP | FP | FN | VN | Precisão | Recall | Acurácia |
+|---|---|---|---|---|---|---|---|---|---|
+| v2 | gA_5 | olhos fechados | 180 | 0 | 5 | 1.037 | 1,000 | 0,973 | 0,996 |
+| v2 | gZ_37 | olhos fechados | 93 | 0 | 48 | 954 | 1,000 | 0,660 | 0,956 |
+| v2 | total | olhos fechados | 273 | 0 | 53 | 1.991 | 1,000 | 0,837 | 0,977 |
+| v2 | gA_5 | bocejo | 52 | 7 | 15 | 1.148 | 0,881 | 0,776 | 0,982 |
+| v2 | gZ_37 | bocejo | 53 | 7 | 37 | 998 | 0,883 | 0,589 | 0,960 |
+| v2 | total | bocejo | 105 | 14 | 52 | 2.146 | 0,882 | 0,669 | 0,972 |
+| v1 | gA_5 | olhos fechados | 181 | 0 | 4 | 1.037 | 1,000 | 0,978 | 0,997 |
+| v1 | gA_5 | bocejo | 45 | 3 | 22 | 1.152 | 0,938 | 0,672 | 0,980 |
+
+`gZ_37` estava no **treino** do v1 (split do v1: teste só `gA_5`), então v1 × v2 só é comparável em `gA_5`. Números do v1 em `gZ_37` (contaminados, não usar como teste): olhos 131 / 0 / 10 / 954; bocejo 57 / 5 / 33 / 1.000. Limite: bocejo só é contado em frames que também têm olho anotado.
+
+**(c) Matriz de confusão do v2** (`model.val(..., plots=True)` na CPU, `data/yolo_v2`; linhas = predito, colunas = real; saída `runs/confusao_v2.json`). Ordem: olhos_abertos, olhos_fechados, bocejo, cabeca_inclinada, fundo.
+
+| Predito \ Real (teste) | abertos | fechados | bocejo | cabeça | fundo |
+|---|---|---|---|---|---|
+| olhos_abertos | 2.128 | 67 | 0 | 0 | 56 |
+| olhos_fechados | 0 | 815 | 0 | 0 | 14 |
+| bocejo | 0 | 0 | 185 | 0 | 14 |
+| cabeca_inclinada | 0 | 0 | 0 | 0 | 0 |
+| fundo | 2 | 56 | 2 | 0 | 0 |
+
+| Predito \ Real (val) | abertos | fechados | bocejo | cabeça | fundo |
+|---|---|---|---|---|---|
+| olhos_abertos | 3.576 | 203 | 0 | 0 | 231 |
+| olhos_fechados | 3 | 1.554 | 0 | 0 | 189 |
+| bocejo | 0 | 0 | 356 | 0 | 14 |
+| cabeca_inclinada | 0 | 0 | 0 | 0 | 0 |
+| fundo | 41 | 27 | 19 | 20 | 0 |
+
+Cruzamento bocejo × olhos fechados (TCI, seção 6.2): 0 nos dois sentidos, em val e teste. A cópia local de `data/yolo_v2/val` ainda tem as 20 caixas de `cabeca_inclinada` que o pacote do Kaggle removeu (5.799 × 5.779 instâncias); o teste é idêntico ao do Kaggle (P 0,954, R 0,966, mAP@0.5 0,985, mAP@0.5:0.95 0,824 reproduzidos na CPU).
 
 ---
 

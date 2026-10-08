@@ -106,6 +106,7 @@ def draw_ui(frame, is_closed, timer):
 
 while True:
     ret, frame = cap.read()
+    t_frame = time.perf_counter()  # início da medição da latência do alerta (Tabela 3)
     if not ret:
         break
     
@@ -128,7 +129,10 @@ while True:
         alert.play()
 
     state = compute_fatigue_state(is_closed, timer)
-    hardware.send_state(state)
+    # Atraso de amostragem: quanto o tempo de olhos fechados já passou do limiar quando o frame percebeu a troca.
+    limiar = {"1": config.BLINK_IGNORE_TIME, "2": config.ATTENTION_TIME, "3": config.ALERT_TIME}.get(state)
+    hardware.send_state(state, t_frame, {"ms_apos_limiar": round((timer - limiar) * 1000, 1) if limiar else None,
+                                         "ms_inferencia": round(detector.inference_ms, 1)})
 
     now = time.time()
     fps = 0.9 * fps + 0.1 / max(now - last_frame, 1e-3) if fps else 1 / max(now - last_frame, 1e-3)
