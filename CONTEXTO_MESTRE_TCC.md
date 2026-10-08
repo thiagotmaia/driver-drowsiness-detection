@@ -1291,6 +1291,8 @@ Descartados: 7 sem rosto, 1.103 bocejo com boca fechada (MAR < 0,3).
 
 **Nota (08/10/2026):** o `latencia_esp32.json` que estava na `main` (média 63,29 ms; mínimo 0,21 ms; máximo 710,96 ms) foi substituído pela execução válida (50 comandos: média 10,07 ms; mediana 9,54 ms; p95 13,20 ms; mínimo 7,76 ms; máximo 15,68 ms). A primeira execução parece não ter medido uma volta real pela serial (hipótese não verificada: firmware `main.py` ainda não rodando e eco do REPL). Os scripts passaram a gravar JSON em UTF-8 (no Windows os acentos estavam corrompidos).\n\n**Pendente:** modelo do computador, versão do Python e chip USB-serial usados pelo Arthur; repetir com n maior; medir captura → envio dentro do app.
 
+**Divergência a confirmar (08/10/2026):** a linha "Resultado" acima (mediana 9,81; p95 12,55; mín. 7,43; máx. 15,09) não bate com o `latencia_esp32.json` versionado (mediana 9,54; p95 13,20; mín. 7,76; máx. 15,68), embora a média seja 10,07 nos dois. As tabelas do TC II (`docs/resultados_tc2.md`) usam o JSON. Arthur: confirmar qual execução vale.
+
 ---
 
 ## EXP-006 — Treino v2 no Kaggle (DMD, olhos e bocejo, 100 épocas) — CONCLUÍDO
