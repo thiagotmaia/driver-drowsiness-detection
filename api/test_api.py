@@ -21,7 +21,7 @@ from main import app  # noqa: E402
 EV = {"id_dispositivo": "EDGE-YOLO-001", "timestamp": "2026-10-07T14:30:00Z", "evento_tipo": "FADIGA_OLHOS_FECHADOS",
       "nivel_fadiga": "alto", "duracao_ms": 6200, "confiabilidade_modelo": 0.94, "alerta_emitido": True, "alerta_duracao_ms": 2200,
       "telemetria": {"fps_operacional": 32.4, "latencia_inferencia_ms": 28.1}}
-SAIDA = {k: v for k, v in EV.items() if k != "alerta_duracao_ms"}
+SAIDA = {**{k: v for k, v in EV.items() if k != "alerta_duracao_ms"}, "localizacao": None}
 
 with TestClient(app) as c:
     r = c.post("/api/v1/eventos", json=EV)
@@ -48,6 +48,21 @@ with TestClient(app) as c:
     assert m["por_hora"] == [{"hora": "14", "total": 1}, {"hora": "18", "total": 1}]
     assert m["por_dispositivo"] == [{"id_dispositivo": "EDGE-YOLO-001", "total": 2}]
     assert m["por_motorista"] == [{"motorista": "Motorista Exemplo", "total": 2}]
+    # frota sem GPS: veículo em viagem, último evento = bocejo (18:10Z), sem posição
+    f = c.get("/api/v1/frota").json()["itens"]
+    assert len(f) == 1 and f[0]["placa"] == "ABC1D23" and f[0]["em_viagem"] and f[0]["motorista"] == "Motorista Exemplo", f
+    assert f[0]["ultimo_evento"] == {"timestamp": "2026-10-07T18:10:00Z", "evento_tipo": "FADIGA_BOCEJO", "nivel_fadiga": "baixo"}
+    assert f[0]["ultima_posicao"] is None
+    # GPS (NEO-6M): posição vai no evento, volta no GET e vira a última posição da frota
+    gps = {"latitude": -23.550123, "longitude": -46.633308}
+    SEM_ALERTA = {"alerta_emitido": False, "alerta_duracao_ms": None}
+    r = c.post("/api/v1/eventos", json={**EV, **SEM_ALERTA, "timestamp": "2026-10-07T18:20:00Z", "localizacao": gps})
+    assert r.status_code == 201 and c.get(f"/api/v1/eventos/{r.json()['id_evento']}").json()["localizacao"] == gps
+    assert c.post("/api/v1/eventos", json={**EV, "localizacao": {"latitude": 91, "longitude": 0}}).status_code == 422
+    c.post("/api/v1/eventos", json={**EV, **SEM_ALERTA, "timestamp": "2026-10-07T18:30:00Z"})  # evento mais novo sem fix
+    f = c.get("/api/v1/frota").json()["itens"][0]
+    assert f["ultimo_evento"]["timestamp"] == "2026-10-07T18:30:00Z"
+    assert f["ultima_posicao"] == {"timestamp": "2026-10-07T18:20:00Z", **gps}  # mantém a última posição conhecida
     ok = c.get("/api/v1/eventos", headers={"Origin": "http://localhost:5173"})
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:5173"
     assert "access-control-allow-origin" not in c.get("/api/v1/eventos", headers={"Origin": "http://exemplo.com"}).headers
@@ -64,4 +79,4 @@ with psycopg.connect(f"{BASE}/drowsiness_test") as d:   # regras do modelo do TC
             d.execute(bad); raise SystemExit("restrição do banco NÃO bloqueou: " + bad[:40])
         except psycopg.Error:
             d.rollback()
-print("OK: API em PostgreSQL (contrato, validação, RN05, alerta, restrições do modelo, métricas, CORS)")
+print("OK: API em PostgreSQL (contrato, validação, RN05, alerta, restrições do modelo, métricas, frota/GPS, CORS)")
