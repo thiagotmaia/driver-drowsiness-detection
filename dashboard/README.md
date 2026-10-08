@@ -51,7 +51,7 @@ O botão verde **Exportar para Excel** (no cabeçalho) baixa um arquivo `fadiga-
 | **Resumo** | Origem dos dados, data/hora da exportação, total de eventos, totais por nível e por tipo, quantidade de eventos sintéticos (`DEMO-*`) e um aviso quando a aba Eventos não traz todos os eventos |
 | **Eventos** | Um evento por linha: ID, data/hora, dispositivo, tipo, nível, duração (s), confiabilidade (%), alerta emitido, FPS, latência e se é sintético. Campos que a API não enviou ficam em branco |
 | **Por hora** | Os mesmos dados do gráfico "Eventos por Hora" (horário local) |
-| **Por dispositivo** | Os mesmos dados do gráfico "Eventos por Dispositivo" |
+| **Por dispositivo** | Eventos por dispositivo (`por_dispositivo` da API; o gráfico da tela mostra por motorista) |
 
 Como funciona:
 - Ao clicar, o dashboard consulta a API de novo pedindo **até 500 eventos** (limite da API), para a planilha não ficar restrita aos 50 do feed. Os totais da aba Resumo sempre contam o banco inteiro.
@@ -64,7 +64,7 @@ Como funciona:
 ```text
 src/
 ├── components/   Panel, Header, StatCard, AlertFeed, AlertItem, TelemetryPanel,
-│                 BarChartCard (usado nos 2 gráficos), FleetStatus (mockup), ExportButton
+│                 BarChartCard (usado nos 2 gráficos), FleetStatus (/api/v1/frota + mapa OpenStreetMap), ExportButton
 ├── hooks/        useFadigaData.ts — polling, modo simulado opcional e detecção de eventos novos
 ├── config.ts     VITE_USE_MOCK e a convenção de dispositivos sintéticos (DEMO-*)
 ├── services/     api.ts — único lugar com fetch
@@ -75,8 +75,9 @@ src/
 ```
 
 ## Endpoints utilizados
-- `GET /api/v1/eventos?limite=50` — feed, telemetria e status da frota (a exportação para Excel usa `limite=500`)
-- `GET /api/v1/metricas/resumo` — cards e gráficos
+- `GET /api/v1/eventos?limite=50` — feed e telemetria (a exportação para Excel usa `limite=500`)
+- `GET /api/v1/metricas/resumo` — cards e gráficos (por hora e por motorista)
+- `GET /api/v1/frota` — Status da Frota: veículo, viagem, motorista, último evento e última posição do GPS. O mapa é o embed do OpenStreetMap (precisa de internet); sem posição, mostra "sem GPS"
 
 ## Arquitetura resumida
 `App` chama o hook `useFadigaData`, que usa o `service` (ou o `mock`, se `VITE_USE_MOCK=true`) e devolve `eventos`, `metricas`, `status`, `simulado`, `novos` e `ultimaAtualizacao`. O `App` só repassa esses dados para componentes de apresentação.

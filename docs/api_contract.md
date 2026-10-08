@@ -68,7 +68,7 @@ Status da Frota (TCI Tabela 6): um item por veículo cadastrado, com dados reais
 - `ultimo_evento` / `ultima_posicao`: `null` se não houver. `ultima_posicao` é a do evento **mais recente que tinha GPS**, que pode ser mais antigo que `ultimo_evento`: mostrar o horário da posição junto do pin.
 - A posição só é atualizada quando sai um evento de fadiga (não há rastreamento contínuo).
 
-### Para o dashboard (Kauã): trocar o mockup do `FleetStatus`
+### Dashboard (implementado em 08/10/2026)
 
 1. Buscar `GET /api/v1/frota` no mesmo polling de 3 s e tipar a resposta acima em `src/types/api.ts`.
 2. Tabela: placa/prefixo, motorista, "em viagem", último evento (tipo, nível, hora); tirar "(Mockup)" do título.
