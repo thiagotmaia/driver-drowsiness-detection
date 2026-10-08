@@ -1,4 +1,4 @@
-import { Activity, AlertOctagon, AlertTriangle, BarChart3, CheckCircle2, Cpu, WifiOff } from 'lucide-react'
+import { Activity, AlertOctagon, AlertTriangle, BarChart3, CheckCircle2, UserRound, WifiOff } from 'lucide-react'
 import AlertFeed from './components/AlertFeed'
 import BarChartCard from './components/BarChartCard'
 import ExportButton from './components/ExportButton'
@@ -30,7 +30,7 @@ function Aviso({ Icon, children }: { Icon: typeof WifiOff; children: string }) {
 }
 
 export default function App() {
-  const { eventos, metricas, status, simulado, novos, ultimaAtualizacao } = useFadigaData()
+  const { eventos, metricas, frota, status, simulado, novos, ultimaAtualizacao } = useFadigaData()
 
   const textoOffline = simulado
     ? 'API Offline — exibindo dados simulados'
@@ -73,10 +73,10 @@ export default function App() {
 
             <div className="grid gap-6 md:grid-cols-2">
               <BarChartCard titulo="Eventos por Hora" Icon={BarChart3} dados={metricas.por_hora} chaveX="hora" cor="#38bdf8" />
-              <BarChartCard titulo="Eventos por Dispositivo" Icon={Cpu} dados={metricas.por_dispositivo} chaveX="id_dispositivo" cor="#a78bfa" />
+              <BarChartCard titulo="Eventos por Motorista" Icon={UserRound} dados={metricas.por_motorista} chaveX="motorista" cor="#a78bfa" />
             </div>
 
-            <FleetStatus eventos={eventos} metricas={metricas} />
+            <FleetStatus frota={frota} />
           </>
         )}
       </main>

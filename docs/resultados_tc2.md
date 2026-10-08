@@ -127,8 +127,8 @@ Classe = anotação humana do DMD; caixa = landmarks do MediaPipe. Frames descar
 | Visão | Critério | Situação |
 |---|---|---|
 | Painel de alertas | Atualização automática (polling) | Implementado: polling a cada 3 s |
-| Métricas consolidadas | Barras por motorista e faixa horária | Por hora: implementado. Por motorista: dado disponível na API (`por_motorista`), gráfico pendente no dashboard |
-| Status da frota | Geolocalização e veículos ativos | API `GET /api/v1/frota` com veículo, viagem, motorista e última posição do GPS: implementado e testado. Mapa no dashboard: pendente. GPS físico: pendente de teste |
+| Métricas consolidadas | Barras por motorista e faixa horária | Implementado: gráficos por hora e por motorista (`por_motorista` de `/metricas/resumo`) |
+| Status da frota | Geolocalização e veículos ativos | Implementado: tabela de `GET /api/v1/frota` (veículo, viagem, motorista, último evento) e mapa OpenStreetMap com a última posição do GPS recebida com um evento (testado com evento de teste em banco temporário, 08/10/2026). GPS físico: pendente de teste |
 
 ## 6.6 Execução dos casos de teste (seção 4 do TCI)
 

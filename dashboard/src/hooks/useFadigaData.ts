@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { buscarDashboard } from '../services/api'
-import { buscarDashboardMock } from '../mocks/data'
+import { buscarDashboard, buscarFrota } from '../services/api'
+import { buscarDashboardMock, buscarFrotaMock } from '../mocks/data'
 import { USAR_MOCK } from '../config'
-import type { ConnectionStatus, Evento, Metricas } from '../types/api'
+import type { ConnectionStatus, Evento, FrotaItem, Metricas } from '../types/api'
 
 const INTERVALO_MS = 3000
 const DESTAQUE_MS = 6000
@@ -15,6 +15,7 @@ const DESTAQUE_MS = 6000
 export function useFadigaData() {
   const [eventos, setEventos] = useState<Evento[]>([])
   const [metricas, setMetricas] = useState<Metricas | null>(null)
+  const [frota, setFrota] = useState<FrotaItem[]>([])
   const [status, setStatus] = useState<ConnectionStatus>('carregando')
   const [simulado, setSimulado] = useState(false)
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState<Date | null>(null)
@@ -28,15 +29,17 @@ export function useFadigaData() {
 
     async function atualizar() {
       let dados
+      let frotaAtual: FrotaItem[]
       let fonte: 'real' | 'simulado' = 'real'
       try {
-        dados = await buscarDashboard()
+        ;[dados, frotaAtual] = await Promise.all([buscarDashboard(), buscarFrota()])
       } catch {
         if (!USAR_MOCK) {
           if (ativo) setStatus('offline') // mantém os últimos dados reais, sem inventar nada
           return
         }
         dados = buscarDashboardMock()
+        frotaAtual = buscarFrotaMock()
         fonte = 'simulado'
       }
       if (!ativo) return
@@ -54,6 +57,7 @@ export function useFadigaData() {
 
       setEventos(dados.eventos)
       setMetricas(dados.metricas)
+      setFrota(frotaAtual)
       setSimulado(fonte === 'simulado')
       setStatus(fonte === 'real' ? 'online' : 'offline')
       setUltimaAtualizacao(new Date())
@@ -71,5 +75,5 @@ export function useFadigaData() {
     }
   }, [])
 
-  return { eventos, metricas, status, simulado, novos, ultimaAtualizacao }
+  return { eventos, metricas, frota, status, simulado, novos, ultimaAtualizacao }
 }

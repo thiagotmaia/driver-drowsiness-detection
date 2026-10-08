@@ -1,4 +1,4 @@
-import type { DashboardData, EventosResponse, Metricas } from '../types/api'
+import type { DashboardData, EventosResponse, FrotaItem, Metricas } from '../types/api'
 
 // Único lugar do projeto que conhece a URL da API.
 // VITE_API_URL vazio = chamadas relativas (usa o proxy do vite.config.ts).
@@ -33,4 +33,8 @@ export async function buscarDashboard(limite = 50): Promise<DashboardData> {
     .map((h) => ({ hora: horaLocal(h.hora), total: h.total }))
     .sort((a, b) => a.hora.localeCompare(b.hora))
   return { eventos: eventos.itens, metricas: { ...metricas, por_hora: porHora } }
+}
+
+export async function buscarFrota(): Promise<FrotaItem[]> {
+  return (await get<{ itens: FrotaItem[] }>('/api/v1/frota')).itens
 }
