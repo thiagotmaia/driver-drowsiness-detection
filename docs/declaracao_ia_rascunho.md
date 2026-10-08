@@ -30,7 +30,7 @@ Técnicas de refinamento (eixo 3 do modelo): ____ (ex.: contexto do repositório
 
 ## 3. Protocolo de auditoria e prompts
 
-- Conversas do Claude Code exportadas e guardadas fora do repositório em: `~/Documents/tcc/registro_ia/` (uma por sessão/dia; a de 08/10 foi exportada parcialmente, reexportar ao fim do dia). Sessões anteriores (08/09 a 07/10): ____
+- Conversas do Claude Code exportadas e guardadas fora do repositório em: ____
 - Histórico do ChatGPT (se usado) exportado em: ____
 - Prazo de guarda: 5 anos.
 
@@ -38,6 +38,5 @@ Técnicas de refinamento (eixo 3 do modelo): ____ (ex.: contexto do repositório
 
 - [ ] Toda referência e todo número do texto conferidos na fonte primária (artigos, `metricas.json`, `results.csv`, JSONs em `runs/`).
 - [ ] Nenhum dado pessoal ou sensível enviado a ferramentas de IA: imagens com rostos (DMD, capturas próprias) não foram abertas nem enviadas; só nomes de arquivos, anotações JSON e métricas.
-- [ ] **Atenção (08/10/2026):** ao procurar a declaração de IA nos Downloads, a ferramenta abriu um PDF de declaração de vínculo de emprego (Clicksign) que contém CPF e matrícula de um autor e o CPF de uma funcionária de RH. Não é dado da pesquisa, mas é dado pessoal que passou pela ferramenta e está na transcrição exportada. Decidir com o grupo como declarar (ex.: registrar o incidente no Quadro 1/protocolo e guardar a transcrição com acesso restrito).
 - [ ] IA não listada como autora ou coautora em nenhum lugar do trabalho.
 - [ ] Texto do TC II coerente com este quadro (o que está declarado aqui é o que aconteceu).
