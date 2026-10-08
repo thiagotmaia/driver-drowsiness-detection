@@ -223,7 +223,7 @@ Ver [`docs/registro_ia.md`](registro_ia.md) e a declaração assinada (Quadro 1)
 | LEDs não reagem, mas a porta abre | Firmware `main.py` não está na placa | `mpremote cp firmware/esp32_alert/main.py :main.py` e reiniciar |
 | Placa não inicializa com o circuito ligado | GPIO12 é pino de boot | Mover o LED verde para GPIO25 ou 33 e ajustar o firmware |
 | `[events] API indisponível: N evento(s) guardado(s)` | API ou PostgreSQL fora | Subir a API; os eventos são reenviados sozinhos a cada 5 s |
-| Eventos presos no `edge.db` com a API no ar | API responde 404 (dispositivo não cadastrado) ou 409 (sem viagem ativa) | Cadastrar `EDGE-YOLO-001` ativo e uma viagem aberta para o veículo |
+| `[events] API recusou o evento local N (HTTP 404/409)`; evento não aparece no dashboard | Dispositivo não cadastrado/inativo (404) ou sem viagem aberta para o veículo (409, RN05) | Cadastrar `EDGE-YOLO-001` ativo e uma viagem aberta. O evento recusado fica no `edge.db` com `sincronizado = 2` (não é apagado) e a fila segue |
 | Dashboard "API Offline" | API fora ou URL errada | Abrir `http://localhost:8000/api/v1/metricas/resumo`; conferir `VITE_API_URL` |
 | Dashboard mostra selo SINTÉTICO | Eventos de `api/seed.py` (`DEMO-*`) no banco | Não usar em resultados; recriar o banco antes da demo |
 | Evento chega sem `localizacao` / pin não aparece | GPS sem fix (linhas `GPS,sem_fix`) ou posição com mais de 10 s | Antena voltada para o céu, perto da janela; aguardar o 1º fix (30 s a minutos) |

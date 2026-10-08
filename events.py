@@ -80,18 +80,29 @@ class EventStore:
     def pendentes(self):
         return self.con.execute("SELECT COUNT(*) FROM Local_EventoFadiga WHERE sincronizado = 0").fetchone()[0]
 
+    def rejeitados(self):
+        return self.con.execute("SELECT COUNT(*) FROM Local_EventoFadiga WHERE sincronizado = 2").fetchone()[0]
+
     def flush(self, post):
-        """Envia em ordem; para no primeiro erro. Devolve quantos foram enviados."""
+        """Envia em ordem; para no primeiro erro de rede/servidor. Devolve quantos foram enviados.
+
+        Erro 4xx (ex.: 404 dispositivo, 409 sem viagem) não melhora com nova tentativa: o evento fica guardado com
+        sincronizado = 2 (rejeitado) e a fila segue, para um evento ruim não travar os seguintes."""
         enviados = 0
         for id_, payload in self.con.execute("SELECT id_evento_local, payload FROM Local_EventoFadiga"
                                              " WHERE sincronizado = 0 ORDER BY id_evento_local").fetchall():
             try:
                 post(json.loads(payload))
-            except Exception:
-                break
-            self.con.execute("UPDATE Local_EventoFadiga SET sincronizado = 1 WHERE id_evento_local = ?", (id_,))
+                status = 1
+            except Exception as e:
+                codigo = getattr(getattr(e, "response", None), "status_code", None)
+                if codigo is None or not 400 <= codigo < 500 or codigo in (408, 429):
+                    break  # rede fora, 5xx, timeout ou excesso de requisições: tenta de novo depois
+                print(f"[events] API recusou o evento local {id_} (HTTP {codigo}): {e.response.text[:200]}")
+                status = 2
+            self.con.execute("UPDATE Local_EventoFadiga SET sincronizado = ? WHERE id_evento_local = ?", (status, id_))
             self.con.commit()
-            enviados += 1
+            enviados += status == 1
         return enviados
 
 
