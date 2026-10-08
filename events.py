@@ -1,0 +1,114 @@
+import json
+import queue
+import sqlite3
+import threading
+
+import requests
+
+import config
+
+NIVEL = {"1": "baixo", "2": "medio", "3": "alto"}
+
+
+class EpisodeTracker:
+    """Agrupa frames de olhos fechados em episódios; ao reabrir, devolve 1 evento se chegou ao estado >= 1."""
+
+    def __init__(self):
+        self.start, self.max_state, self.max_conf = None, "0", 0.0
+
+    def update(self, is_closed, state, now, conf):
+        if is_closed:
+            if self.start is None:
+                self.start = now
+            self.max_state = max(self.max_state, state)
+            self.max_conf = max(self.max_conf, conf)
+            return None
+        ev = None
+        if self.start is not None and self.max_state != "0":
+            ev = {"inicio": self.start, "duracao_ms": round((now - self.start) * 1000), "nivel": NIVEL[self.max_state],
+                  "confianca": self.max_conf, "alerta": self.max_state == "3"}
+        self.start, self.max_state, self.max_conf = None, "0", 0.0
+        return ev
+
+
+class DurationTracker:
+    """Episódio contínuo de um sinal (ex.: bocejo); ao terminar, devolve 1 evento se durou ao menos `min_s`."""
+
+    def __init__(self, min_s):
+        self.min_s, self.start, self.max_conf = min_s, None, 0.0
+
+    def update(self, active, now, conf):
+        if active:
+            if self.start is None:
+                self.start = now
+            self.max_conf = max(self.max_conf, conf)
+            return None
+        ev = None
+        if self.start is not None and now - self.start >= self.min_s:
+            ev = {"inicio": self.start, "duracao_ms": round((now - self.start) * 1000), "nivel": "baixo",
+                  "confianca": self.max_conf, "alerta": False}
+        self.start, self.max_conf = None, 0.0
+        return ev
+
+
+class EventStore:
+    """Fila persistente em SQLite: o evento é gravado antes de ser enviado, então nada se perde offline (RN06/RN09)."""
+
+    def __init__(self, path):
+        self.con = sqlite3.connect(path)
+        self.con.execute("CREATE TABLE IF NOT EXISTS eventos_locais "
+                         "(id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL, enviado INTEGER NOT NULL DEFAULT 0)")
+        self.con.commit()
+
+    def add(self, payload):
+        self.con.execute("INSERT INTO eventos_locais (payload) VALUES (?)", (json.dumps(payload),))
+        self.con.commit()
+
+    def pendentes(self):
+        return self.con.execute("SELECT COUNT(*) FROM eventos_locais WHERE enviado = 0").fetchone()[0]
+
+    def flush(self, post):
+        """Envia em ordem; para no primeiro erro. Devolve quantos foram enviados."""
+        enviados = 0
+        for id_, payload in self.con.execute("SELECT id, payload FROM eventos_locais WHERE enviado = 0 ORDER BY id").fetchall():
+            try:
+                post(json.loads(payload))
+            except Exception:
+                break
+            self.con.execute("UPDATE eventos_locais SET enviado = 1 WHERE id = ?", (id_,))
+            self.con.commit()
+            enviados += 1
+        return enviados
+
+
+class EventSender:
+    """Envia eventos numa thread própria, para a API nunca bloquear a inferência (RN07)."""
+
+    def __init__(self, url=None, db_path=None):
+        self.url = (url if url is not None else config.API_URL).rstrip("/")
+        self.db_path = db_path or config.EDGE_DB
+        self.q = queue.Queue()
+        if self.url:
+            threading.Thread(target=self._run, daemon=True).start()
+        else:
+            print("[events] config.API_URL vazio: envio de eventos desativado.")
+
+    def send(self, payload):
+        if self.url:
+            self.q.put(payload)
+
+    def _post(self, payload):
+        requests.post(f"{self.url}/api/v1/eventos", json=payload, timeout=2).raise_for_status()
+
+    def _run(self):
+        store, offline = EventStore(self.db_path), False
+        while True:
+            try:
+                store.add(self.q.get(timeout=5))
+            except queue.Empty:
+                pass
+            store.flush(self._post)
+            pend = store.pendentes()
+            if pend and not offline:
+                print(f"[events] API indisponível: {pend} evento(s) guardado(s) em {self.db_path}, novo envio a cada 5 s.")
+            offline = bool(pend)

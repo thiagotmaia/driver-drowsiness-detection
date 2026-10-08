@@ -1,0 +1,13 @@
+# Alternativa para quem não instala o PostgreSQL localmente: `docker compose up -d` e use
+# DATABASE_URL=postgresql://drowsiness:drowsiness@localhost:5432/drowsiness
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: drowsiness
+      POSTGRES_PASSWORD: drowsiness
+      POSTGRES_DB: drowsiness
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:

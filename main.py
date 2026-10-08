@@ -3,14 +3,19 @@ import time
 from detector import EyeDetector
 from alert import AlertSystem
 from hardware import AlertHardware
-from datetime import datetime
+from events import DurationTracker, EpisodeTracker, EventSender
+from datetime import datetime, timezone
 import numpy as np
 import config
 
-# Inicialização
+
 detector = EyeDetector()
 alert = AlertSystem()
 hardware = AlertHardware()
+sender = EventSender()
+tracker = EpisodeTracker()
+yawn_tracker = DurationTracker(config.YAWN_MIN_TIME)
+fps, last_frame = 0.0, time.time()
 
 cap = cv2.VideoCapture(0)
 
@@ -122,7 +127,27 @@ while True:
     if timer >= config.ALERT_TIME:
         alert.play()
 
-    hardware.send_state(compute_fatigue_state(is_closed, timer))
+    state = compute_fatigue_state(is_closed, timer)
+    hardware.send_state(state)
+
+    now = time.time()
+    fps = 0.9 * fps + 0.1 / max(now - last_frame, 1e-3) if fps else 1 / max(now - last_frame, 1e-3)
+    last_frame = now
+    telemetria = {"fps_operacional": round(fps, 1), "latencia_inferencia_ms": round(detector.inference_ms, 1)}
+    for tipo, ev in (("FADIGA_OLHOS_FECHADOS", tracker.update(is_closed, state, now, detector.closed_conf)),
+                     ("FADIGA_BOCEJO", yawn_tracker.update(detector.yawning, now, detector.yawn_conf))):
+        if ev:
+            sender.send({
+                "id_dispositivo": config.DEVICE_ID,
+                "timestamp": datetime.fromtimestamp(ev["inicio"], timezone.utc).isoformat(),
+                "evento_tipo": tipo,
+                "nivel_fadiga": ev["nivel"],
+                "duracao_ms": ev["duracao_ms"],
+                "confiabilidade_modelo": round(ev["confianca"], 2),
+                "alerta_emitido": ev["alerta"],
+                "alerta_duracao_ms": max(ev["duracao_ms"] - config.ALERT_TIME * 1000, 0) if ev["alerta"] else None,
+                "telemetria": telemetria,
+            })
 
     # DESENHO INTERFACE (CHAMADA SEM EAR)
     frame = draw_ui(frame, is_closed, timer)
