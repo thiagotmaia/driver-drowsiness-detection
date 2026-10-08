@@ -186,7 +186,9 @@ YOLOv8n pré-treinado (3.006.428 parâmetros, 8,1 GFLOPs), 640 px, batch 16, 100
 | bocejo | 0,930 | 0,999 | 0,964 | 0,968 |
 | **Geral** | 0,954 | 0,966 | — | 0,985 (mAP@0.5:0.95 0,824) |
 
-Latência de inferência (GPU do Kaggle): média 5,5 ms, p95 6,1 ms. Na CPU do notebook: ____ ms (`benchmark.py`).
+Latência de inferência (GPU do Kaggle): média 5,5 ms, p95 6,1 ms. Na CPU do notebook (Apple M5, na bateria, 300 frames de um vídeo de teste do DMD): média 15,2 ms, p95 16,1 ms; 62,3 FPS só de detecção (`benchmark.py`, EXP-007).
+
+Verificação da decisão do app contra a anotação humana do DMD nos 2 participantes de teste (`training/verify_app.py`, EXP-007): olhos fechados precisão 1,000 / recall 0,837; bocejo precisão 0,882 / recall 0,669.
 
 Figuras: `results.png`, `confusion_matrix.png`, `BoxF1_curve.png` (em `~/Documents/tcc/kaggle_v2/runs/`). **Atenção:** `*_batch*.jpg` contêm rostos do DMD e não podem ser publicados.
 

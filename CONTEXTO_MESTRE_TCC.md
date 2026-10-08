@@ -1317,6 +1317,49 @@ Latência de inferência na GPU do Kaggle (imagem a imagem, 195 amostras): valid
 
 ---
 
+## EXP-007 — Verificação do v2 no Mac: benchmark na CPU, decisão do app e matriz de confusão
+
+**Data:** 08/10/2026. Máquina: MacBook Apple M5, 16 GB, macOS 26.6.2, **na bateria**; Python 3.14.7, torch 2.14.0, Ultralytics 8.4.144, inferência na CPU. Modelo `models/dmd_v2.pt`. Participantes de teste do v2: `gA_5` e `gZ_37` (pelos nomes dos arquivos em `data/yolo_v2/test`).
+
+**(a) Benchmark na CPU** (`python benchmark.py --video <gA_5 rgb_face.mp4> --frames 300`, 10 frames de aquecimento; saída `runs/benchmark_v2_cpu.json`): inferência média 15,18 ms, mediana 15,06, p95 16,10, mín. 14,16, máx. 18,42; `detect()` completo (inferência + desenho) média 16,04 ms, p95 17,02; 62,3 FPS só de detecção (sem captura da câmera nem `imshow`).
+
+**(b) Decisão do app contra a anotação do DMD** (`python training/verify_app.py --root ~/Documents/tcc/dmd --model <modelo> --only gA_5,gZ_37`; `EyeDetector`, confiança 0,6, 1 frame a cada 3, só frames com olho anotado aberto/fechado e sem oclusão; saída `runs/verify_app_{v1,v2}.json`). O script reproduz exatamente a verificação do EXP-002 (v1 em gA_5: 181 / 0 / 4 / 1.037).
+
+| Modelo | Participante | Sinal | VP | FP | FN | VN | Precisão | Recall | Acurácia |
+|---|---|---|---|---|---|---|---|---|---|
+| v2 | gA_5 | olhos fechados | 180 | 0 | 5 | 1.037 | 1,000 | 0,973 | 0,996 |
+| v2 | gZ_37 | olhos fechados | 93 | 0 | 48 | 954 | 1,000 | 0,660 | 0,956 |
+| v2 | total | olhos fechados | 273 | 0 | 53 | 1.991 | 1,000 | 0,837 | 0,977 |
+| v2 | gA_5 | bocejo | 52 | 7 | 15 | 1.148 | 0,881 | 0,776 | 0,982 |
+| v2 | gZ_37 | bocejo | 53 | 7 | 37 | 998 | 0,883 | 0,589 | 0,960 |
+| v2 | total | bocejo | 105 | 14 | 52 | 2.146 | 0,882 | 0,669 | 0,972 |
+| v1 | gA_5 | olhos fechados | 181 | 0 | 4 | 1.037 | 1,000 | 0,978 | 0,997 |
+| v1 | gA_5 | bocejo | 45 | 3 | 22 | 1.152 | 0,938 | 0,672 | 0,980 |
+
+`gZ_37` estava no **treino** do v1 (split do v1: teste só `gA_5`), então v1 × v2 só é comparável em `gA_5`. Números do v1 em `gZ_37` (contaminados, não usar como teste): olhos 131 / 0 / 10 / 954; bocejo 57 / 5 / 33 / 1.000. Limite: bocejo só é contado em frames que também têm olho anotado.
+
+**(c) Matriz de confusão do v2** (`model.val(..., plots=True)` na CPU, `data/yolo_v2`; linhas = predito, colunas = real; saída `runs/confusao_v2.json`). Ordem: olhos_abertos, olhos_fechados, bocejo, cabeca_inclinada, fundo.
+
+| Predito \ Real (teste) | abertos | fechados | bocejo | cabeça | fundo |
+|---|---|---|---|---|---|
+| olhos_abertos | 2.128 | 67 | 0 | 0 | 56 |
+| olhos_fechados | 0 | 815 | 0 | 0 | 14 |
+| bocejo | 0 | 0 | 185 | 0 | 14 |
+| cabeca_inclinada | 0 | 0 | 0 | 0 | 0 |
+| fundo | 2 | 56 | 2 | 0 | 0 |
+
+| Predito \ Real (val) | abertos | fechados | bocejo | cabeça | fundo |
+|---|---|---|---|---|---|
+| olhos_abertos | 3.576 | 203 | 0 | 0 | 231 |
+| olhos_fechados | 3 | 1.554 | 0 | 0 | 189 |
+| bocejo | 0 | 0 | 356 | 0 | 14 |
+| cabeca_inclinada | 0 | 0 | 0 | 0 | 0 |
+| fundo | 41 | 27 | 19 | 20 | 0 |
+
+Cruzamento bocejo × olhos fechados (TCI, seção 6.2): 0 nos dois sentidos, em val e teste. A cópia local de `data/yolo_v2/val` ainda tem as 20 caixas de `cabeca_inclinada` que o pacote do Kaggle removeu (5.799 × 5.779 instâncias); o teste é idêntico ao do Kaggle (P 0,954, R 0,966, mAP@0.5 0,985, mAP@0.5:0.95 0,824 reproduzidos na CPU).
+
+---
+
 ## EXP-XXX — Nome
 
 **Data:**
