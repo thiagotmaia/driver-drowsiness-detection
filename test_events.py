@@ -4,7 +4,8 @@ import os
 import sqlite3
 import tempfile
 
-from events import DurationTracker, EpisodeTracker, EventStore
+import config
+from events import DurationTracker, EpisodeTracker, EventStore, compute_fatigue_state
 
 
 def episodio(frames):
@@ -82,6 +83,13 @@ antigo.execute("CREATE TABLE eventos_locais (id INTEGER PRIMARY KEY AUTOINCREMEN
 antigo.executemany("INSERT INTO eventos_locais (payload, enviado) VALUES (?, ?)", [(json.dumps({"n": 1}), 1), (json.dumps(ev), 0)])
 antigo.commit(); antigo.close()
 assert EventStore(caminho).pendentes() == 1 and EventStore(caminho).pendentes() == 1
+# regra de estados do painel (CT01-CT04, CT13; RN01/RN02), com os limiares do config.py
+B, A, F = config.BLINK_IGNORE_TIME, config.ATTENTION_TIME, config.ALERT_TIME
+assert compute_fatigue_state(False, 0) == "0"                       # CT01 atento
+assert compute_fatigue_state(True, B - 0.01) == "0"                  # CT02/CT13 piscada não é fadiga
+assert [compute_fatigue_state(True, t) for t in (B, A - 0.01, A, F - 0.01, F, F + 10)] == ["1", "1", "2", "2", "3", "3"]  # CT03
+assert compute_fatigue_state(False, F + 10) == "0"                   # CT04 olhos abertos encerram o alerta
+
 # fila: erro 4xx (sem viagem/dispositivo) é guardado como rejeitado e não trava os eventos seguintes
 class Resposta:
     def __init__(self, status_code):
@@ -115,4 +123,4 @@ for codigo in (500, 503, 408, 429):  # servidor/timeout/excesso: mantém pendent
 
     assert store.flush(falha) == 0 and store.pendentes() == 1 and store.rejeitados() == 1
     assert store.flush(chegaram.append) == 1
-print("OK: rejeição 4xx, episódios, fila offline e reenvio, bocejo, Local_EventoFadiga e migração")
+print("OK: estados do painel (CT01-CT04, CT13), rejeição 4xx, episódios, fila offline e reenvio, bocejo, Local_EventoFadiga e migração")
