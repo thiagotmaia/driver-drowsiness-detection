@@ -37,6 +37,7 @@ Insere 60 eventos **sintéticos** (dispositivos `DEMO-*`, modelo "SINTÉTICO"). 
 ```bash
 python api/test_api.py     # usa o banco separado drowsiness_test (recriado a cada execução)
 python test_events.py      # episódios de olhos fechados, bocejo e fila offline do edge
+python api/test_persistencia.py  # Tabela 5: API fora -> edge.db -> API volta -> PostgreSQL (uvicorn real, porta 8765)
 ```
 
 ## Regras do modelo implementadas
@@ -50,5 +51,5 @@ python test_events.py      # episódios de olhos fechados, bocejo e fila offline
 
 - Colunas extras em `evento_fadiga`: `duracao_ms`, `fps_operacional`, `latencia_inferencia_ms` (payload da Listagem 1).
 - Entidades de cadastro (motorista, veículo, dispositivo, viagem) só têm dados de exemplo; não há API de cadastro.
-- SQLite local do app (`edge.db`) ainda usa fila de eventos em JSON, não a tabela `Local_EventoFadiga` do TCI.
+- SQLite local do app (`edge.db`): tabela `Local_EventoFadiga` do TCI (+ coluna `payload` com o JSON completo para reenvio); `id_viagem` fica NULL, a API resolve a viagem.
 - Hoje só `FADIGA_OLHOS_FECHADOS` e `FADIGA_BOCEJO` são gerados pelo app.

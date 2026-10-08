@@ -1,5 +1,7 @@
 """Rodar na raiz do projeto: python test_events.py"""
+import json
 import os
+import sqlite3
 import tempfile
 
 from events import DurationTracker, EpisodeTracker, EventStore
@@ -59,4 +61,25 @@ assert d.update(True, 10, 0.8) is None and d.update(True, 11.5, 0.95) is None
 ev = d.update(False, 12, 0)
 assert ev == {"inicio": 10, "duracao_ms": 2000, "nivel": "baixo", "confianca": 0.95, "alerta": False}
 assert d.update(False, 13, 0) is None  # nada pendente depois do evento
-print("OK: episódios, fila offline e reenvio, bocejo")
+# Local_EventoFadiga (TCI): colunas preenchidas e evento sobrevive a reinício do app com a API fora (Tabela 5)
+caminho = os.path.join(tempfile.mkdtemp(), "edge.db")
+ev = {"timestamp": "2026-10-08T12:00:00+00:00", "evento_tipo": "FADIGA_OLHOS_FECHADOS", "duracao_ms": 1850,
+      "confiabilidade_modelo": 0.94}
+s1 = EventStore(caminho)
+s1.add(ev)
+assert s1.flush(api_fora) == 0
+s1.con.close()  # "queda": processo encerrado com o evento pendente
+s2 = EventStore(caminho)
+assert s2.con.execute("SELECT data_hora, tipo_evento, duracao_ms, confianca, sincronizado, id_viagem FROM Local_EventoFadiga"
+                      ).fetchall() == [("2026-10-08T12:00:00+00:00", "olhos_fechados", 1850, 0.94, 0, None)]
+recebidos = []
+assert s2.flush(recebidos.append) == 1 and recebidos == [ev] and s2.pendentes() == 0
+
+# edge.db antigo (eventos_locais): pendentes migram uma vez só
+caminho = os.path.join(tempfile.mkdtemp(), "edge.db")
+antigo = sqlite3.connect(caminho)
+antigo.execute("CREATE TABLE eventos_locais (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL, enviado INTEGER NOT NULL DEFAULT 0)")
+antigo.executemany("INSERT INTO eventos_locais (payload, enviado) VALUES (?, ?)", [(json.dumps({"n": 1}), 1), (json.dumps(ev), 0)])
+antigo.commit(); antigo.close()
+assert EventStore(caminho).pendentes() == 1 and EventStore(caminho).pendentes() == 1
+print("OK: episódios, fila offline e reenvio, bocejo, Local_EventoFadiga e migração")
