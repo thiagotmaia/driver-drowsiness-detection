@@ -1,0 +1,221 @@
+# Guia do Usuário — Detecção de Fadiga de Motoristas com Edge AI e IoT
+
+**Vertente: SmartCity** (segurança viária e telemetria de frota em mobilidade urbana)
+
+Integrantes: ____ (nome completo — função)
+
+> Rascunho técnico gerado a partir do repositório (08/10/2026). Campos `____` dependem da bancada real e devem ser preenchidos pelo grupo. Revisar tudo antes de exportar para PDF.
+
+---
+
+## 1. Ecossistema e arquitetura em camadas
+
+| Camada | Componente | Onde roda | Código |
+|---|---|---|---|
+| Percepção (sensor) | Câmera do notebook (webcam), OpenCV | Notebook | `main.py` |
+| Borda (Edge AI) | YOLOv8n (`models/dmd_v2.pt`) + motor de fadiga por tempo de olhos fechados e duração de bocejo | Notebook (CPU) | `detector.py`, `main.py`, `events.py`, `config.py` |
+| Atuação (IoT) | ESP32 com MicroPython: LEDs verde/amarelo/vermelho e buzzer | ESP32 (USB) | `firmware/esp32_alert/main.py`, `hardware.py` |
+| Armazenamento em borda | SQLite `edge.db`, tabela `Local_EventoFadiga` (fila offline) | Notebook | `events.py` |
+| Transmissão | HTTP/JSON, `POST /api/v1/eventos` (thread separada, não bloqueia a inferência) | Notebook → servidor | `events.py` |
+| Backend | FastAPI | Servidor (local no protótipo) | `api/main.py` |
+| Banco | PostgreSQL 16 (motorista, veiculo, dispositivo, viagem, evento_fadiga, alerta) | Servidor | `api/schema.sql` |
+| Apresentação | Dashboard React + Vite (atualiza a cada 3 s, exporta para Excel) | Navegador | `dashboard/` |
+
+Fluxo de dados:
+
+```text
+Webcam -> OpenCV -> YOLOv8n -> motor de fadiga --serial "0".."3"--> ESP32 (LED/buzzer)
+                                     |
+                                     v
+                      edge.db (Local_EventoFadiga) --HTTP POST--> FastAPI -> PostgreSQL -> Dashboard
+```
+
+Estados enviados ao ESP32 (tempo contínuo de olhos fechados, `config.py`):
+
+| Estado | Condição | LED | Buzzer |
+|---|---|---|---|
+| `0` Atento | olhos abertos ou fechados < 0,3 s (piscada) | verde | desligado |
+| `1` Fadiga leve | 0,3 s a 1,5 s | amarelo | desligado |
+| `2` Fadiga grave | 1,5 s a 4 s | vermelho | bipe 1000 Hz |
+| `3` Dormindo | ≥ 4 s | vermelho | contínuo 2000 Hz + alarme no notebook |
+
+Diagrama em camadas (figura): ____
+
+---
+
+## 2. Hardware: BOM, pinout, esquemático, alimentação e fixação
+
+Fonte única: [`docs/hardware.md`](hardware.md) (preencher lá e copiar para cá).
+
+### 2.1 Lista de materiais
+
+| Componente | Modelo / part number | Qtd | Tensão | Função |
+|---|---|---|---|---|
+| Microcontrolador ESP32 | ____ | 1 | 3,3 V (USB 5 V) | Recebe o estado pela serial e aciona o painel |
+| LED verde | ____ | 1 | ____ | Atento |
+| LED amarelo | ____ | 1 | ____ | Fadiga leve |
+| LED vermelho | ____ | 1 | ____ | Fadiga grave / dormindo |
+| Resistor | ____ Ω | 3 | - | Limita corrente dos LEDs |
+| Buzzer | ____ (ativo/passivo) | 1 | ____ | Alarme (PWM) |
+| Cabo USB | ____ | 1 | 5 V | Alimentação e serial |
+| Notebook com webcam | ____ | 1 | - | Captura e inferência |
+
+### 2.2 Pinout
+
+| Pino ESP32 | Ligado a |
+|---|---|
+| GPIO12 | LED verde (via resistor) — pino de boot (strapping), testado em bancada: ____ |
+| GPIO14 | LED amarelo (via resistor) |
+| GPIO27 | LED vermelho (via resistor) |
+| GPIO26 | Buzzer (PWM) |
+| GND | Cátodos dos LEDs e terra do buzzer |
+| USB (TX/RX) | Notebook, 115200 baud |
+
+### 2.3 Esquemático
+
+Base: `firmware/esp32_alert/diagram.json` (Wokwi). Esquemático/foto da montagem real: ____
+
+### 2.4 Alimentação
+
+USB do notebook. Tensão 3V3: ____ V; 5V: ____ V. Corrente repouso: ____ mA; pico (LED vermelho + buzzer): ____ mA.
+
+### 2.5 Fixação mecânica
+
+____
+
+---
+
+## 3. Instalação do software
+
+### 3.1 Versões usadas no protótipo
+
+| Item | Versão |
+|---|---|
+| macOS (notebook de desenvolvimento) | ____ |
+| Python (app e API) | 3.14.7 |
+| ultralytics (app) | 8.4.144 |
+| torch (app) | 2.14.0 |
+| numpy | 2.5.3 |
+| pyserial | 3.5 |
+| requests | 2.34.2 |
+| fastapi | 0.142.2 |
+| uvicorn | 0.54.0 |
+| psycopg | 3.3.6 |
+| PostgreSQL | 16.15 (Homebrew) |
+| Node.js (dashboard) | 18 ou superior (testado em 24.20.0) |
+| MicroPython no ESP32 | ____ |
+| Treino (Kaggle) | Python 3.13.15, PyTorch 2.11.0+cu128, ultralytics 8.4.174 |
+
+> Antes de exportar o PDF, gerar o `pip freeze > requirements.lock.txt` na máquina da demo e conferir as versões acima.
+
+### 3.2 Aplicação de borda (notebook)
+
+```bash
+git clone <repositório> && cd driver-drowsiness-detection
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+`config.py`: `MODEL_PATH = "models/dmd_v2.pt"`, `ESP32_USB_HINT` (chip USB-serial da placa: `CP210` ou `CH340`), `API_URL`, `DEVICE_ID = "EDGE-YOLO-001"`.
+
+### 3.3 Firmware do ESP32 (flashing)
+
+1. Gravar o MicroPython na placa (uma vez): `esptool.py --chip esp32 erase_flash` e `esptool.py --chip esp32 write_flash -z 0x1000 <firmware-micropython>.bin` (arquivo e versão: ____).
+2. Testar a montagem: `mpremote run firmware/esp32_alert/teste_hardware.py`
+3. Copiar o firmware: `mpremote cp firmware/esp32_alert/main.py :main.py` e reiniciar a placa.
+4. Testar o protocolo sem câmera:
+   `python -c "from hardware import AlertHardware; import time; h = AlertHardware(); [(h.send_state(s), time.sleep(2)) for s in '01230']"`
+
+### 3.4 Banco de dados (DDL)
+
+```bash
+brew install postgresql@16 && brew services start postgresql@16 && createdb drowsiness
+cp api/.env.example api/.env   # DATABASE_URL=postgresql://localhost/drowsiness
+```
+
+A API cria as tabelas ao subir (`api/schema.sql`) e cadastra motorista, veículo, dispositivo `EDGE-YOLO-001` e uma viagem aberta (`api/seed_base.sql`, dados fictícios de exemplo).
+
+### 3.5 API
+
+```bash
+pip install -r api/requirements.txt
+uvicorn main:app --app-dir api --port 8000      # Swagger: http://localhost:8000/docs
+```
+
+### 3.6 Dashboard
+
+```bash
+cd dashboard && cp .env.example .env            # VITE_API_URL=http://localhost:8000, VITE_USE_MOCK=false
+npm install && npm run dev                      # http://localhost:5173
+```
+
+### 3.7 Execução ponta a ponta
+
+Ordem: PostgreSQL → API → dashboard → ESP32 no USB → `python main.py`. ESC encerra o app.
+
+### 3.8 Testes automatizados
+
+```bash
+python test_events.py              # episódios, fila offline, Local_EventoFadiga
+python api/test_api.py             # contrato da API, regras de negócio
+python api/test_persistencia.py    # Tabela 5: persistência após quebra de conexão
+```
+
+---
+
+## 4. Módulo de IA
+
+### 4.1 Dataset
+
+- **Fonte:** DMD — Driver Monitoring Dataset (Vicomtech), repositório Drowsiness, sessão s5, câmera "face", RGB 1280×720. Licença CC BY-NC-ND 4.0 (frames e rótulos não são redistribuídos). Referência: Ortega et al., 2020 (conferir na fonte primária).
+- **Rótulos:** classe = anotação humana do DMD (Eyes state, Yawning); caixa = landmarks faciais do MediaPipe. Script: `training/prepare_dmd.py`.
+- **Divisão por participante** (sem vazamento entre conjuntos): treino 11.573 imagens (8 participantes), validação 2.810 (3), teste 1.570 (2).
+- **Instâncias:** validação 3.620 / 1.784 / 375 e teste 2.130 / 938 / 187 (olhos_abertos / olhos_fechados / bocejo).
+- **Classe `cabeca_inclinada`:** prevista no TCI, sem exemplos no treino v2 (ver EXP-004 e EXP-006).
+
+### 4.2 Modelo e hiperparâmetros
+
+YOLOv8n pré-treinado (3.006.428 parâmetros, 8,1 GFLOPs), 640 px, batch 16, 100 épocas, `optimizer=auto`, mosaic 1.0 (close_mosaic 10), rotação ±5°, flip horizontal 0,5, hsv_v 0,4, seed 0, AMP. GPU do Kaggle, 2,586 h. Notebook: `training/kaggle/treino-dmd-v2.ipynb`; código: `training/train.py`, `training/evaluate.py`.
+
+### 4.3 Métricas (conjunto de teste, valores brutos)
+
+| Classe | Precision | Recall | F1 | mAP@0.5 |
+|---|---|---|---|---|
+| olhos_abertos | 0,937 | 1,000 | 0,968 | 0,993 |
+| olhos_fechados | 0,995 | 0,898 | 0,944 | 0,993 |
+| bocejo | 0,930 | 0,999 | 0,964 | 0,968 |
+| **Geral** | 0,954 | 0,966 | — | 0,985 (mAP@0.5:0.95 0,824) |
+
+Latência de inferência (GPU do Kaggle): média 5,5 ms, p95 6,1 ms. Na CPU do notebook: ____ ms (`benchmark.py`).
+
+Figuras: `results.png`, `confusion_matrix.png`, `BoxF1_curve.png` (em `~/Documents/tcc/kaggle_v2/runs/`). **Atenção:** `*_batch*.jpg` contêm rostos do DMD e não podem ser publicados.
+
+### 4.4 Declaração de uso de IA assistiva
+
+Ver [`docs/registro_ia.md`](registro_ia.md) e a declaração assinada (Quadro 1). ____
+
+---
+
+## 5. Operação e troubleshooting
+
+### 5.1 Operação
+
+1. Subir PostgreSQL, API e dashboard (seção 3.7).
+2. Conectar o ESP32: o LED verde acende ao ligar.
+3. `python main.py`: a janela mostra o vídeo e a barra de tempo de olhos fechados.
+4. Fechar os olhos: amarelo (> 0,3 s), vermelho com bipe (> 1,5 s), alarme contínuo (> 4 s).
+5. Ao reabrir os olhos, o evento aparece no dashboard em até ~3 s (com a API no ar).
+
+### 5.2 Sintoma → causa → correção
+
+| Sintoma | Causa provável | Correção |
+|---|---|---|
+| `[hardware] Nenhum ESP32 encontrado. Rodando em dry-run.` | Placa desconectada ou chip USB-serial diferente de `ESP32_USB_HINT` | Conferir cabo; ajustar `ESP32_USB_HINT` em `config.py` (`CP210` ou `CH340`) |
+| LEDs não reagem, mas a porta abre | Firmware `main.py` não está na placa | `mpremote cp firmware/esp32_alert/main.py :main.py` e reiniciar |
+| Placa não inicializa com o circuito ligado | GPIO12 é pino de boot | Mover o LED verde para GPIO25 ou 33 e ajustar o firmware |
+| `[events] API indisponível: N evento(s) guardado(s)` | API ou PostgreSQL fora | Subir a API; os eventos são reenviados sozinhos a cada 5 s |
+| Eventos presos no `edge.db` com a API no ar | API responde 404 (dispositivo não cadastrado) ou 409 (sem viagem ativa) | Cadastrar `EDGE-YOLO-001` ativo e uma viagem aberta para o veículo |
+| Dashboard "API Offline" | API fora ou URL errada | Abrir `http://localhost:8000/api/v1/metricas/resumo`; conferir `VITE_API_URL` |
+| Dashboard mostra selo SINTÉTICO | Eventos de `api/seed.py` (`DEMO-*`) no banco | Não usar em resultados; recriar o banco antes da demo |
+| Câmera não abre | Permissão de câmera do macOS para o terminal | Ajustes do Sistema → Privacidade → Câmera |
+| ____ | ____ | ____ |
