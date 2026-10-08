@@ -1245,17 +1245,39 @@ Latência de inferência na GPU T4 (imagem a imagem, 195 amostras): validação 
 
 ---
 
-## EXP-004 — Preparação do dataset v2 do DMD (cabeça inclinada + divisão 70/20/10) — EXTRAÇÃO COMPLETA PENDENTE
+## EXP-004 — Dataset v2 do DMD (cabeça inclinada + divisão 70/20/10) — EXTRAÇÃO CONCLUÍDA, treino v2 pendente
 
-**Data:** 07/10/2026. Código: `training/prepare_dmd.py` (varredura densa `--every-tilt`, frames com roll ≥ 15° viram `cabeca_inclinada` com a caixa do rosto, mantendo rótulos de olhos e bocejo; descarte `roll_ambiguo` removido) e `training/prepare_dataset.py::split_subjects_weighted` (atribui cada participante inteiro a treino/val/teste para se aproximar de 70/20/10 em frames amostrados).
+**Data:** 07/10/2026. Código: `training/prepare_dmd.py` (varredura densa `--every-tilt`; frames com roll ≥ 15° viram `cabeca_inclinada` com a caixa do rosto, mantendo rótulos de olhos e bocejo) e `split_subjects_weighted` (participante inteiro em um só conjunto, perto de 70/20/10). Saída em `data/yolo_v2`.
 
-**Divisão resultante (13 participantes, 16 sessões):** 71,6% treino / 17,8% val / 10,6% teste em frames amostrados (8 / 3 / 2 participantes). Antes (v1): 65,6 / 28,2 / 6,2% das imagens.
+**Resultado da extração (13 participantes, 16 sessões):** 15.953 imagens: treino 11.573 (72,5%), val 2.810 (17,6%), teste 1.570 (9,8%).
 
-**Teste de extração em 1 participante (`gA_1`, 32 s):** 997 imagens; caixas: olhos_abertos 1.288, olhos_fechados 650, bocejo 137, cabeca_inclinada 11. Só 11 frames inclinados nesse participante; o total e a distribuição por pessoa dependem da extração completa (relatório traz `cabeca_inclinada_por_participante`).
+| Conjunto | olhos_abertos | olhos_fechados | bocejo | cabeca_inclinada |
+|---|---|---|---|---|
+| treino | 16.594 | 6.022 | 1.429 | 2.087 |
+| val | 3.620 | 1.784 | 375 | 20 |
+| teste | 2.130 | 938 | 187 | 0 |
 
-**Rótulo de cabeça inclinada:** regra geométrica (roll ≥ 15°, ângulo da linha entre os cantos externos dos olhos por landmarks), não anotação humana: declarar; comparações com método geométrico para essa classe são circulares.
+Descartados: 7 sem rosto, 1.103 bocejo com boca fechada (MAR < 0,3).
 
-**Para rodar (usuário, `.venv-mp`):** `.venv-mp/bin/python training/prepare_dmd.py --root ~/Documents/tcc/dmd --out data/yolo_v2` (pasta nova, para não misturar com o v1). Depois: zipar, atualizar o dataset do Kaggle e treinar o v2 (notebook de 7 células).
+**Cabeça inclinada por participante (caixas):** gF_23 1.860; gZ_33 178; gB_6 20; gC_14 19; gB_7 14; gA_1 11; gC_13 5. Todos em treino, exceto gB_6 (val). O teste não tem nenhum exemplo.
+
+**Ângulo (roll) por sessão, amostra de 1 frame a cada 30 (landmarks):** mediana de 1,4 a 6,0° e 0 a 1,1% dos frames ≥ 15° na maioria das sessões; gZ_33 mediana 8,1 a 9,6° (3,7 a 3,9% ≥ 15°); **gF_23 mediana 13,2° (sessão de 11/03) e 10,2° (14/03), com 45,4% e 37,5% dos frames ≥ 15°.**
+
+**Consequências:** (1) a classe pode ser treinada, mas 89% dos exemplos de treino vêm de um único participante (gF_23), com risco de aprender traço dessa pessoa; (2) não há como validar/testar a classe só com o DMD (val 20 caixas de 1 pessoa, teste 0): a avaliação independente dessa classe depende das gravações do grupo; (3) causa do roll alto em gF_23 não identificada (postura, geometria do rosto ou viés do cálculo); conferência visual pedida em `data/yolo_v2/preview` do `tilt_check`.
+
+**Próximo:** zipar `data/yolo_v2`, subir nova versão do dataset no Kaggle e treinar o v2.
+
+---
+
+## EXP-005 — Latência do comando Python → ESP32 (placa física)
+
+**Data:** 07/10/2026 (executado pelo Arthur). `python latencia_esp32.py --n 50`, ESP32 física detectada automaticamente na COM3 (Windows), baudrate 115200, firmware `firmware/esp32_alert/main.py` como `main.py` da placa.
+
+**Resultado (valor bruto, 50 comandos):** média 10,07 ms; mediana 9,81 ms; p95 12,55 ms; mínimo 7,43 ms; máximo 15,09 ms.
+
+**O que mede:** do envio do estado até a primeira linha de resposta do firmware (USB-serial + processamento na placa). Não inclui captura, inferência (EXP-003: 17,5 a 18,3 ms na CPU do Mac), laço do app (~15 FPS) nem o tempo físico de LED/buzzer. O TCI (Tabela 3) define latência do alerta como detecção do gatilho até acionamento do LED/buzzer; o intervalo completo ainda não foi medido.
+
+**Pendente:** modelo do computador, versão do Python e chip USB-serial usados pelo Arthur; arquivo `latencia_esp32.json`; repetir com n maior; medir captura → envio dentro do app.
 
 ---
 
