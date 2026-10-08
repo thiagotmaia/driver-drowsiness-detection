@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Flash discreto aplicado a um evento recém-chegado */
+@keyframes novo {
+  from { background-color: rgb(56 189 248 / 0.35); transform: translateY(-6px); }
+  to { background-color: transparent; transform: none; }
+}
+.animate-novo { animation: novo 1.2s ease-out; }
