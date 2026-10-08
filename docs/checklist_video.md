@@ -25,6 +25,7 @@ Regras eliminatórias: **vertente SmartCity dita e escrita no início**; **todos
 - [ ] Teste do protocolo sem câmera, mostrando os LEDs trocando:
   `python -c "from hardware import AlertHardware; import time; h = AlertHardware(); [(h.send_state(s), time.sleep(2)) for s in '01230']"`
 - [ ] Latência serial: `python latencia_esp32.py --n 50` (EXP-005)
+- [ ] GPS: módulo ligado ao ESP32 (GPIO16/17), linhas `GPS,lat,lon` no terminal (`mpremote`), perto da janela
 
 ## 6–10 min — IA
 
@@ -44,8 +45,9 @@ Regras eliminatórias: **vertente SmartCity dita e escrita no início**; **todos
 6. [ ] Bocejar > 1 s: evento de bocejo no dashboard
 7. [ ] Queda de conexão: parar a API (Ctrl+C) → fechar os olhos → app avisa "evento guardado em edge.db" → subir a API → evento chega no dashboard
 8. [ ] Mostrar o registro no banco: `psql drowsiness -c "SELECT id_evento, data_hora, tipo_evento, nivel_fadiga, alerta_emitido FROM evento_fadiga ORDER BY id_evento DESC LIMIT 5"`
-9. [ ] Exportar para Excel no dashboard
-10. [ ] Se `ALERT_LATENCY_LOG` ligado: `python latencia_alerta.py` (latência frame → LED, Tabela 3)
+9. [ ] Status da Frota: veículo em viagem, motorista e pin no mapa com a posição do GPS (`GET /api/v1/frota`)
+10. [ ] Exportar para Excel no dashboard
+11. [ ] Se `ALERT_LATENCY_LOG` ligado: `python latencia_alerta.py` (latência frame → LED, Tabela 3)
 
 ## Depois
 
