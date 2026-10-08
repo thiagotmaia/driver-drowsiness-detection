@@ -1039,7 +1039,9 @@ ML não é coleta de dataset novo, e sim validar o modelo de olhos existente com
 
 **Teste:** `python api/test_api.py` (banco separado `drowsiness_test`) valida contrato, RN05, alerta, UNIQUE/FK, métricas e CORS. Fumaça fim a fim com o `EventSender` do app: evento chegou ao PostgreSQL.
 
-**Pendente:** `edge.db` ainda não segue a tabela `Local_EventoFadiga` do TCI; teste de persistência após queda de conexão (Tabela 5); docker-compose.yml existe só como alternativa documentada (não testado, Docker Desktop ausente).
+**Atualização (08/10/2026):** `edge.db` passou a usar a tabela `Local_EventoFadiga` do TCI (+ coluna `payload` com o JSON completo; `id_viagem` NULL, a API resolve a viagem; fila antiga `eventos_locais` migrada automaticamente). Teste da Tabela 5 com uvicorn e PostgreSQL reais: `api/test_persistencia.py` (API fora → evento guardado → API volta → 201 → API reinicia → GET 200), passou. Latência do alerta (Tabela 3) instrumentada no app: `config.ALERT_LATENCY_LOG` + `latencia_alerta.py` (frame → resposta do ESP32), ainda não executada com a placa.
+
+**Pendente:** docker-compose.yml existe só como alternativa documentada (não testado, Docker Desktop ausente).
 
 ---
 
