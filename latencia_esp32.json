@@ -3,11 +3,11 @@
  "porta": "auto",
  "baudrate": 115200,
  "latencia_ms": {
-  "media": 63.29139000002215,
-  "mediana": 2.663750000010623,
-  "p95": 709.633599999961,
-  "min": 0.21419999984573224,
-  "max": 710.9639000000243
+  "media": 10.073058000025412,
+  "mediana": 9.535700000014913,
+  "p95": 13.20280000004459,
+  "min": 7.755099999940285,
+  "max": 15.682599999990998
  },
- "observacao": "Do envio até a 1ª linha de resposta; não inclui o tempo físico de LED/buzzer."
+ "observacao": "Do envio atÃ© a 1Âª linha de resposta; nÃ£o inclui o tempo fÃ­sico de LED/buzzer."
 }
