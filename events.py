@@ -10,6 +10,17 @@ import config
 NIVEL = {"1": "baixo", "2": "medio", "3": "alto"}
 
 
+def compute_fatigue_state(is_closed, timer):
+    """Mapeia o tempo contínuo de olhos fechados (s) para os 4 estados do painel do ESP32 (RN01, RN02)."""
+    if not is_closed or timer < config.BLINK_IGNORE_TIME:
+        return "0"  # Atento
+    if timer < config.ATTENTION_TIME:
+        return "1"  # Fadiga leve
+    if timer < config.ALERT_TIME:
+        return "2"  # Fadiga grave
+    return "3"  # Dormindo
+
+
 class EpisodeTracker:
     """Agrupa frames de olhos fechados em episódios; ao reabrir, devolve 1 evento se chegou ao estado >= 1."""
 

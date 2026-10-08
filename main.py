@@ -3,7 +3,7 @@ import time
 from detector import EyeDetector
 from alert import AlertSystem
 from hardware import AlertHardware
-from events import DurationTracker, EpisodeTracker, EventSender
+from events import DurationTracker, EpisodeTracker, EventSender, compute_fatigue_state
 from datetime import datetime, timezone
 import numpy as np
 import config
@@ -24,17 +24,6 @@ fullscreen = False
 
 WINDOW = "Detector de Face"
 cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
-
-
-def compute_fatigue_state(is_closed, timer):
-    """Mapeia o tempo de olhos fechados para os 4 estados do painel do ESP32."""
-    if not is_closed or timer < config.BLINK_IGNORE_TIME:
-        return "0"  # Atento
-    if timer < config.ATTENTION_TIME:
-        return "1"  # Fadiga leve
-    if timer < config.ALERT_TIME:
-        return "2"  # Fadiga grave
-    return "3"  # Dormindo
 
 
 def draw_ui(frame, is_closed, timer):
