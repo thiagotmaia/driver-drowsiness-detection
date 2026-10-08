@@ -1360,6 +1360,29 @@ Cruzamento bocejo × olhos fechados (TCI, seção 6.2): 0 nos dois sentidos, em 
 
 ---
 
+## EXP-008 — Linha de base geométrica EAR/MAR (DEC-011) contra a anotação do DMD
+
+**Data:** 08/10/2026. Script `training/baseline_ear_mar.py` (`.venv-mp`: Python 3.12, MediaPipe 0.10.21, Face Landmarker na CPU do Apple M5). Mesmos frames e critério do `verify_app.py` (EXP-007b): 1 frame a cada 3, só frames com olho anotado aberto/fechado e sem oclusão. Olho fechado = EAR médio dos dois olhos < limiar; bocejo = MAR > limiar; sem rosto detectado = aberto/sem bocejo (0 frames sem rosto no teste, 3 na validação). Saída: `runs/baseline_ear_mar.json` (frames em `runs/baseline_ear_mar_frames.json`).
+
+**Limiares:** (a) **calibrados** = melhor F1 só na validação do v2 (`gB_6`, `gB_9`, `gE_29`; grade EAR 0,10–0,35 passo 0,005; MAR 0,10–0,80 passo 0,01): EAR 0,185, MAR 0,43; aplicados sem mudança no teste (`gA_5`, `gZ_37`). (b) **fixos** do `prepare_dataset.py`: EAR 0,18, MAR 0,30 — origem anotada como "DMD, 2 participantes" sem dizer quais (não rastreável; pode incluir participantes de teste), por isso secundários.
+
+| Método | Conjunto | Sinal | VP | FP | FN | VN | Precisão | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|---|
+| EAR calibrado | teste (2 part.) | olhos fechados | 317 | 32 | 9 | 1.959 | 0,908 | 0,972 | 0,939 |
+| EAR fixo | teste | olhos fechados | 317 | 25 | 9 | 1.966 | 0,927 | 0,972 | 0,949 |
+| YOLO v2 (EXP-007b) | teste | olhos fechados | 273 | 0 | 53 | 1.991 | 1,000 | 0,837 | 0,912 |
+| MAR calibrado | teste | bocejo | 90 | 8 | 67 | 2.152 | 0,918 | 0,573 | 0,706 |
+| MAR fixo | teste | bocejo | 101 | 13 | 56 | 2.147 | 0,886 | 0,643 | 0,745 |
+| YOLO v2 (EXP-007b) | teste | bocejo | 105 | 14 | 52 | 2.146 | 0,882 | 0,669 | 0,761 |
+
+Por participante (EAR calibrado / MAR calibrado): `gA_5` olhos 181/0/4/1.037 (P 1,000 R 0,978), bocejo 45/4/22/1.151 (P 0,918 R 0,672); `gZ_37` olhos 136/32/5/922 (P 0,810 R 0,965), bocejo 45/4/45/1.001 (P 0,918 R 0,500). Validação (onde os limiares foram escolhidos, não é teste): olhos P 0,998 R 0,985; bocejo P 0,977 R 0,820.
+
+**Latência dos landmarks** (Face Landmarker, CPU M5, por frame 1280×720): média 6,50 ms, p95 6,82 ms. YOLO v2 na mesma CPU (EXP-007a, na bateria): média 15,18 ms.
+
+**Fatos de método a considerar na análise:** as caixas de treino do YOLO foram geradas com os mesmos landmarks do MediaPipe (EXP-001/004), e frames de bocejo com MAR < 0,3 foram descartados do treino do YOLO (`prepare_dmd.py`); a classe de cada frame vem da anotação humana do DMD em ambos os métodos. F1 do YOLO calculado a partir das contagens do EXP-007b.
+
+---
+
 ## EXP-XXX — Nome
 
 **Data:**
