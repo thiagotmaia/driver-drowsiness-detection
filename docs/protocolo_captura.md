@@ -17,7 +17,7 @@ Três clipes por condição. Os dois de controle (abertos e fechados) **são obr
 |---|---|---|
 | `olhos_abertos` | 30 s | Olhar para a câmera, piscar normalmente, cabeça reta |
 | `olhos_fechados` | 30 s | Fechar os olhos por ~3 s, abrir por ~1 s, repetir. Cabeça reta |
-| `cabeca_inclinada` | 40 s | **Olhos abertos.** Inclinar a cabeça de lado (orelha em direção ao ombro) ~3 s para a direita, voltar ao centro, ~3 s para a esquerda. Variar a intensidade: leve (~15°), média (~30°), forte (~45°) |
+| `cabeca_inclinada` | 40 s | **Cabeça para baixo** (queda da cabeça, como quem cochila): baixar o queixo em direção ao peito por ~3 s, voltar ao centro, e repetir ~10 vezes. Variar a intensidade: leve, média e forte (até uns 45°, sem esconder o rosto da câmera). Pode ser com os olhos abertos ou semicerrados |
 
 **Condições** (repetir os 3 clipes em cada uma):
 
@@ -41,8 +41,8 @@ Valores de `--classe`: `olhos_abertos`, `olhos_fechados`, `cabeca_inclinada`. ES
 
 ## Dicas para a inclinação valer
 
-- É inclinação **lateral** (como encostar a orelha no ombro). **Não** é olhar para o lado, nem abaixar o queixo.
-- Mantenha o rosto voltado para a câmera e os dois olhos visíveis. Não passe de ~50°, senão o detector de rosto pode falhar.
+- A classe `cabeca_inclinada` passa a significar **cabeça para baixo (queda para frente)**. **Não** é olhar para o lado nem inclinar a orelha para o ombro.
+- Mantenha o rosto voltado para a câmera e os dois olhos visíveis. Não baixe tanto que o rosto saia da imagem ou fique coberto, senão o detector de rosto falha.
 - Cabelo e mão não devem cobrir os olhos.
 - Não grave com a pessoa rindo ou falando: isso confunde os controles.
 
