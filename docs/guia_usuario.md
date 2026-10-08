@@ -132,6 +132,10 @@ pip install -r requirements.txt
 4. Testar o protocolo sem câmera:
    `python -c "from hardware import AlertHardware; import time; h = AlertHardware(); [(h.send_state(s), time.sleep(2)) for s in '01230']"`
 
+### 3.3.1 Conectividade (Wi-Fi / MQTT)
+
+Não se aplica a este protótipo: o ESP32 não usa Wi-Fi nem MQTT. Ele se comunica com o notebook (dispositivo de borda) por **serial USB a 115200 baud** (protocolo de texto `0`–`3` + quebra de linha; respostas do painel e linhas `GPS,lat,lon`). O notebook envia os eventos ao backend por **HTTP/REST (JSON)**, configurado em `config.API_URL`. Não há credenciais de rede a configurar no firmware.
+
 ### 3.4 Banco de dados (DDL)
 
 ```bash
@@ -207,15 +211,21 @@ Ver [`docs/registro_ia.md`](registro_ia.md) e a declaração assinada (Quadro 1)
 
 ## 5. Operação e troubleshooting
 
-### 5.1 Operação
+### 5.1 Partida e verificação
 
-1. Subir PostgreSQL, API e dashboard (seção 3.7).
-2. Conectar o ESP32: o LED verde acende ao ligar.
-3. `python main.py`: a janela mostra o vídeo e a barra de tempo de olhos fechados.
-4. Fechar os olhos: amarelo (> 0,3 s), vermelho com bipe (> 1,5 s), alarme contínuo (> 4 s).
-5. Ao reabrir os olhos, o evento aparece no dashboard em até ~3 s (com a API no ar).
+1. Subir PostgreSQL, API e dashboard (seção 3.7); conferir `http://localhost:8000/api/v1/metricas/resumo` (JSON) e o dashboard com "API Online".
+2. Conectar o ESP32 por USB: o LED verde acende (estado 0) e, ao abrir o app, o terminal mostra `[hardware] ESP32 conectado em <porta>` (handshake da serial).
+3. GPS (se instalado): com a antena voltada para o céu, aguardar o primeiro fix; sem fix, o evento segue sem `localizacao`.
+4. Calibração: não há calibração de sensor. Os parâmetros ajustáveis ficam em `config.py`: `CONF_THRESHOLD` (0,6), `BLINK_IGNORE_TIME` (0,3 s), `ATTENTION_TIME` (1,5 s), `ALERT_TIME` (4 s), `YAWN_MIN_TIME` (1,0 s). Posicionar a câmera de frente para o rosto, com o rosto inteiro no quadro e luz frontal.
 
-### 5.2 Sintoma → causa → correção
+### 5.2 Operação
+
+1. Com a etapa 5.1 concluída, rodar `python main.py`: a janela mostra o vídeo e a barra de tempo de olhos fechados.
+2. Fechar os olhos: amarelo (> 0,3 s), vermelho com bipe (> 1,5 s), alarme contínuo (> 4 s).
+3. Ao reabrir os olhos, o evento aparece no dashboard em até ~3 s (com a API no ar), com nível, duração e confiança.
+4. No dashboard: cards por nível, feed de alertas, gráficos por hora e exportação para Excel; `GET /api/v1/frota` traz veículo, motorista e última posição do GPS.
+
+### 5.3 Sintoma → causa → correção
 
 | Sintoma | Causa provável | Correção |
 |---|---|---|
@@ -230,3 +240,20 @@ Ver [`docs/registro_ia.md`](registro_ia.md) e a declaração assinada (Quadro 1)
 | Nenhuma linha `GPS,...` no `mpremote` | TX/RX do GPS invertidos, `gps.py` não copiado ou módulo sem alimentação | TX do GPS no GPIO16; `mpremote cp ... gps.py :gps.py`; LED do módulo pisca com fix |
 | Câmera não abre | Permissão de câmera do macOS para o terminal | Ajustes do Sistema → Privacidade → Câmera |
 | ____ | ____ | ____ |
+
+### 5.4 Desligamento seguro
+
+1. Encerrar o app com **ESC** (fecha câmera, alarme e porta serial). Eventos ainda não enviados ficam no `edge.db` e são reenviados na próxima execução.
+2. Desconectar o ESP32 do USB (sem gravação em andamento; não há dados na placa).
+3. Encerrar o dashboard e a API com **Ctrl+C**; parar o PostgreSQL com `brew services stop postgresql@16` se não for usado.
+
+### 5.5 Manutenção preventiva
+
+| Item | Rotina |
+|---|---|
+| Backup do banco | `pg_dump drowsiness > backup_AAAA-MM-DD.sql` antes de mudanças no schema ou na demo |
+| Fila do edge | `sqlite3 edge.db "SELECT sincronizado, COUNT(*) FROM Local_EventoFadiga GROUP BY 1"`: pendentes (0) e rejeitados (2) devem ser investigados |
+| Firmware | Ao alterar `firmware/esp32_alert/`, regravar `gps.py` e `main.py` com `mpremote` e repetir `python latencia_esp32.py --n 50` |
+| Modelo | Ao trocar o `.pt`, conferir as classes em `config.py` e rodar `training/verify_app.py` no conjunto de teste |
+| Testes | `python test_events.py`, `python api/test_api.py`, `python api/test_persistencia.py`, `python firmware/esp32_alert/test_gps.py` |
+| Hardware | Conferir jumpers, solda do GPS e cabo USB; limpar a lente da câmera |
