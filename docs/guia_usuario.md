@@ -14,7 +14,7 @@ Integrantes: ____ (nome completo — função)
 |---|---|---|---|
 | Percepção (sensor) | Câmera do notebook (webcam), OpenCV | Notebook | `main.py` |
 | Borda (Edge AI) | YOLOv8n (`models/dmd_v2.pt`) + motor de fadiga por tempo de olhos fechados e duração de bocejo | Notebook (CPU) | `detector.py`, `main.py`, `events.py`, `config.py` |
-| Atuação (IoT) | ESP32 com MicroPython: LEDs verde/amarelo/vermelho e buzzer | ESP32 (USB) | `firmware/esp32_alert/main.py`, `hardware.py` |
+| Atuação e sensores (IoT) | ESP32 com MicroPython: LEDs verde/amarelo/vermelho, buzzer e GPS NEO-6M | ESP32 (USB) | `firmware/esp32_alert/main.py`, `firmware/esp32_alert/gps.py`, `hardware.py` |
 | Armazenamento em borda | SQLite `edge.db`, tabela `Local_EventoFadiga` (fila offline) | Notebook | `events.py` |
 | Transmissão | HTTP/JSON, `POST /api/v1/eventos` (thread separada, não bloqueia a inferência) | Notebook → servidor | `events.py` |
 | Backend | FastAPI | Servidor (local no protótipo) | `api/main.py` |
@@ -25,6 +25,8 @@ Fluxo de dados:
 
 ```text
 Webcam -> OpenCV -> YOLOv8n -> motor de fadiga --serial "0".."3"--> ESP32 (LED/buzzer)
+                                     ^                                   |
+                                     +------- serial "GPS,lat,lon" <---- GPS NEO-6M (UART2)
                                      |
                                      v
                       edge.db (Local_EventoFadiga) --HTTP POST--> FastAPI -> PostgreSQL -> Dashboard
@@ -57,6 +59,7 @@ Fonte única: [`docs/hardware.md`](hardware.md) (preencher lá e copiar para cá
 | LED vermelho | ____ | 1 | ____ | Fadiga grave / dormindo |
 | Resistor | ____ Ω | 3 | - | Limita corrente dos LEDs |
 | Buzzer | ____ (ativo/passivo) | 1 | ____ | Alarme (PWM) |
+| Módulo GPS | GY-GPS6MV2 (u-blox NEO-6M) | 1 | 3,3–5 V | Posição do veículo nos eventos |
 | Cabo USB | ____ | 1 | 5 V | Alimentação e serial |
 | Notebook com webcam | ____ | 1 | - | Captura e inferência |
 
@@ -68,7 +71,10 @@ Fonte única: [`docs/hardware.md`](hardware.md) (preencher lá e copiar para cá
 | GPIO14 | LED amarelo (via resistor) |
 | GPIO27 | LED vermelho (via resistor) |
 | GPIO26 | Buzzer (PWM) |
-| GND | Cátodos dos LEDs e terra do buzzer |
+| GPIO16 (RX2) | TX do GPS (9600 baud) |
+| GPIO17 (TX2) | RX do GPS |
+| 3V3 | VCC do GPS |
+| GND | Cátodos dos LEDs, terra do buzzer e GND do GPS |
 | USB (TX/RX) | Notebook, 115200 baud |
 
 ### 2.3 Esquemático
@@ -122,7 +128,7 @@ pip install -r requirements.txt
 
 1. Gravar o MicroPython na placa (uma vez): `esptool.py --chip esp32 erase_flash` e `esptool.py --chip esp32 write_flash -z 0x1000 <firmware-micropython>.bin` (arquivo e versão: ____).
 2. Testar a montagem: `mpremote run firmware/esp32_alert/teste_hardware.py`
-3. Copiar o firmware: `mpremote cp firmware/esp32_alert/main.py :main.py` e reiniciar a placa.
+3. Copiar o firmware: `mpremote cp firmware/esp32_alert/gps.py :gps.py + cp firmware/esp32_alert/main.py :main.py` e reiniciar a placa.
 4. Testar o protocolo sem câmera:
    `python -c "from hardware import AlertHardware; import time; h = AlertHardware(); [(h.send_state(s), time.sleep(2)) for s in '01230']"`
 
@@ -159,6 +165,7 @@ Ordem: PostgreSQL → API → dashboard → ESP32 no USB → `python main.py`. E
 python test_events.py              # episódios, fila offline, Local_EventoFadiga
 python api/test_api.py             # contrato da API, regras de negócio
 python api/test_persistencia.py    # Tabela 5: persistência após quebra de conexão
+python firmware/esp32_alert/test_gps.py  # leitor NMEA do GPS e leitura no notebook
 ```
 
 ---
@@ -219,5 +226,7 @@ Ver [`docs/registro_ia.md`](registro_ia.md) e a declaração assinada (Quadro 1)
 | Eventos presos no `edge.db` com a API no ar | API responde 404 (dispositivo não cadastrado) ou 409 (sem viagem ativa) | Cadastrar `EDGE-YOLO-001` ativo e uma viagem aberta para o veículo |
 | Dashboard "API Offline" | API fora ou URL errada | Abrir `http://localhost:8000/api/v1/metricas/resumo`; conferir `VITE_API_URL` |
 | Dashboard mostra selo SINTÉTICO | Eventos de `api/seed.py` (`DEMO-*`) no banco | Não usar em resultados; recriar o banco antes da demo |
+| Evento chega sem `localizacao` / pin não aparece | GPS sem fix (linhas `GPS,sem_fix`) ou posição com mais de 10 s | Antena voltada para o céu, perto da janela; aguardar o 1º fix (30 s a minutos) |
+| Nenhuma linha `GPS,...` no `mpremote` | TX/RX do GPS invertidos, `gps.py` não copiado ou módulo sem alimentação | TX do GPS no GPIO16; `mpremote cp ... gps.py :gps.py`; LED do módulo pisca com fix |
 | Câmera não abre | Permissão de câmera do macOS para o terminal | Ajustes do Sistema → Privacidade → Câmera |
 | ____ | ____ | ____ |
