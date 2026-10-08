@@ -1,13 +1,13 @@
 {
-  "comandos": 50,
-  "porta": "auto",
-  "baudrate": 115200,
-  "latencia_ms": {
-    "media": 10.073058000025412,
-    "mediana": 9.535700000014913,
-    "p95": 13.20280000004459,
-    "min": 7.755099999940285,
-    "max": 15.682599999990998
-  },
-  "observacao": "Do envio at� a 1� linha de resposta; n�o inclui o tempo f�sico de LED/buzzer."
+ "comandos": 50,
+ "porta": "auto",
+ "baudrate": 115200,
+ "latencia_ms": {
+  "media": 10.073058000025412,
+  "mediana": 9.535700000014913,
+  "p95": 13.20280000004459,
+  "min": 7.755099999940285,
+  "max": 15.682599999990998
+ },
+ "observacao": "Do envio até a 1ª linha de resposta; não inclui o tempo físico de LED/buzzer."
 }
