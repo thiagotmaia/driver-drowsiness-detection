@@ -25,7 +25,7 @@ ESP32_USB_HINT = "CP210"  # ajustar para o chip USB-serial real da placa (ex.: "
 
 # Latência do alerta (Tabela 3 do TCI): arquivo JSONL com uma linha por troca de estado; vazio desativa.
 # Resumo: python latencia_alerta.py
-ALERT_LATENCY_LOG = ""
+ALERT_LATENCY_LOG = "latencia_alerta.jsonl"
 
 # Envio de eventos para a API (vazio desativa). Eventos ficam em EDGE_DB até serem enviados.
 API_URL = "http://localhost:8000"
