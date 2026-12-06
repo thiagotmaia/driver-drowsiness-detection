@@ -1,3 +1,9 @@
+"""Detector de olhos fechados e bocejo com YOLOv8 (Ultralytics).
+
+Carrega o modelo de config.MODEL_PATH e, para cada frame BGR, informa se há olhos
+fechados (classe config.CLOSED_CLASS), se há bocejo (config.YAWN_CLASS), as
+confianças e o tempo de inferência em ms. Usado por main.py.
+"""
 import config
 from ultralytics import YOLO
 import cv2

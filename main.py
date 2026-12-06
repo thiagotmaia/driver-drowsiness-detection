@@ -1,3 +1,13 @@
+"""Aplicação de borda: detecção de sonolência em tempo real no notebook.
+
+Entrada: frames da webcam (cv2.VideoCapture(0)).
+Fluxo por frame: detector.EyeDetector (YOLOv8n) -> tempo contínuo de olhos fechados ->
+events.compute_fatigue_state (estados 0 a 3) -> alerta sonoro local (alert.py) e
+envio do estado ao ESP32 pela serial (hardware.py) -> eventos de fadiga e bocejo
+para a fila SQLite e a API (events.EventSender).
+Saída: janela com a imagem e o painel de estado; eventos enviados a config.API_URL.
+Configuração em config.py. Executar com: python main.py (Esc encerra; a tecla z alterna a tela cheia).
+"""
 import cv2
 import time
 from detector import EyeDetector

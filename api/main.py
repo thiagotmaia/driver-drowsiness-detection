@@ -1,3 +1,11 @@
+"""API REST (FastAPI + PostgreSQL) que recebe e consulta os eventos de fadiga.
+
+Endpoints: POST /api/v1/eventos, GET /api/v1/eventos, GET /api/v1/eventos/{id},
+GET /api/v1/metricas/resumo e GET /api/v1/frota (consumidos pelo dashboard/).
+Banco pela variável DATABASE_URL; o schema.sql é aplicado na inicialização.
+Contrato em docs/api_contract.md. Executar com: uvicorn api.main:app.
+Testes: python api/test_api.py e python api/test_persistencia.py (banco drowsiness_test).
+"""
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone

@@ -52,7 +52,7 @@ git config core.hooksPath .githooks
 
 ## 4. Uso de IA (exigido na declaração da qualificação)
 
-- **Registre cada uso** em `docs/registro_ia.md`, no mesmo dia: quem, ferramenta, versão do modelo, o que foi gerado e onde entrou.
+- **Registre cada uso** no registro interno do grupo (fora do repositório), no mesmo dia: quem, ferramenta, versão do modelo, o que foi gerado e onde entrou.
 - Guarde seus **prompts e as respostas brutas fora do repositório** (podem conter dados pessoais). A banca pode pedir.
 - **Não envie rostos, dados pessoais nem arquivos de dataset** a nenhuma ferramenta de IA.
 - A IA pode ajudar com código, scripts e organização de dados. **Não** escreve análise de resultados, conclusões, discussão crítica nem referências bibliográficas: isso é autoria humana.
