@@ -182,7 +182,7 @@ python firmware/esp32_alert/test_gps.py  # leitor NMEA do GPS e leitura no noteb
 - **Rótulos:** classe = anotação humana do DMD (Eyes state, Yawning); caixa = landmarks faciais do MediaPipe. Script: `training/prepare_dmd.py`.
 - **Divisão por participante** (sem vazamento entre conjuntos): treino 11.573 imagens (8 participantes), validação 2.810 (3), teste 1.570 (2).
 - **Instâncias:** validação 3.620 / 1.784 / 375 e teste 2.130 / 938 / 187 (olhos_abertos / olhos_fechados / bocejo).
-- **Classe `cabeca_inclinada`:** prevista no TCI, sem exemplos no treino v2 (ver EXP-004 e EXP-006).
+- **Classe `cabeca_inclinada`:** prevista no TCI, sem exemplos no treino v2.
 
 ### 4.2 Modelo e hiperparâmetros
 
@@ -197,15 +197,15 @@ YOLOv8n pré-treinado (3.006.428 parâmetros, 8,1 GFLOPs), 640 px, batch 16, 100
 | bocejo | 0,930 | 0,999 | 0,964 | 0,968 |
 | **Geral** | 0,954 | 0,966 | — | 0,985 (mAP@0.5:0.95 0,824) |
 
-Latência de inferência (GPU do Kaggle): média 5,5 ms, p95 6,1 ms. Na CPU do notebook (Apple M5, na bateria, 300 frames de um vídeo de teste do DMD): média 15,2 ms, p95 16,1 ms; 62,3 FPS só de detecção (`benchmark.py`, EXP-007).
+Latência de inferência (GPU do Kaggle): média 5,5 ms, p95 6,1 ms. Na CPU do notebook (Apple M5, na bateria, 300 frames de um vídeo de teste do DMD): média 15,2 ms, p95 16,1 ms; 62,3 FPS só de detecção (`benchmark.py`, `runs/benchmark_v2_cpu.json`).
 
-Verificação da decisão do app contra a anotação humana do DMD nos 2 participantes de teste (`training/verify_app.py`, EXP-007): olhos fechados precisão 1,000 / recall 0,837; bocejo precisão 0,882 / recall 0,669.
+Verificação da decisão do app contra a anotação humana do DMD nos 2 participantes de teste (`training/verify_app.py`, `runs/verify_app_v2.json`): olhos fechados precisão 1,000 / recall 0,837; bocejo precisão 0,882 / recall 0,669.
 
 Figuras: `results.png`, `confusion_matrix.png`, `BoxF1_curve.png` (em `~/Documents/tcc/kaggle_v2/runs/`). **Atenção:** `*_batch*.jpg` contêm rostos do DMD e não podem ser publicados.
 
 ### 4.4 Declaração de uso de IA assistiva
 
-Ver [`docs/registro_ia.md`](registro_ia.md) e a declaração assinada (Quadro 1). ____
+O uso de IA assistiva está declarado no Apêndice I do trabalho escrito.
 
 ---
 

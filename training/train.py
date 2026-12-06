@@ -1,3 +1,9 @@
+"""Treino do YOLOv8n a partir de yolov8n.pt com o data.yaml do dataset preparado.
+
+Exemplo: python training/train.py --data data/yolo/data.yaml --epochs 100 --device mps
+Os pesos e gráficos ficam em <project>/<name>/. --resume continua um treino interrompido.
+"""
+
 import argparse
 from pathlib import Path
 

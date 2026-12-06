@@ -6,7 +6,7 @@ e aplicados sem mudança no teste; também reporta os limiares fixos do prepare_
 = "aberto / sem bocejo" (o app também não alerta sem detecção).
 
     .venv-mp/bin/python training/baseline_ear_mar.py --root ~/Documents/tcc/dmd --val gB_6,gB_9,gE_29 --test gA_5,gZ_37
-(.venv-mp = Python 3.12 + MediaPipe 0.10.21; o MediaPipe 1.0.1 da .venv aborta no macOS, ver EXP-001.)
+(.venv-mp = Python 3.12 + MediaPipe 0.10.21; o MediaPipe 1.0.1 da .venv aborta no macOS.)
 """
 import argparse
 import json

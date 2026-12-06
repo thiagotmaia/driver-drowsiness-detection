@@ -1,3 +1,10 @@
+"""Extração da malha facial com o MediaPipe Face Landmarker.
+
+Baixa o modelo face_landmarker.task na primeira execução e, para uma imagem BGR,
+devolve as medidas de geometry.describe (ou None sem rosto).
+Roda na .venv-mp (Python 3.12, MediaPipe 0.10.21).
+"""
+
 import os
 
 import cv2

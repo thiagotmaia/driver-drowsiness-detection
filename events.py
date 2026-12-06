@@ -1,3 +1,12 @@
+"""Estados de fadiga e eventos enviados à API.
+
+- compute_fatigue_state: tempo de olhos fechados -> estado 0 a 3 do painel do ESP32.
+- EpisodeTracker e DurationTracker: agrupam frames em episódios de fadiga e de bocejo.
+- EventStore: fila local em SQLite (config.EDGE_DB, tabela Local_EventoFadiga).
+- EventSender: thread que envia os eventos para POST /api/v1/eventos e reenvia os
+  pendentes quando a API volta (a inferência nunca espera a rede).
+Testes: python test_events.py.
+"""
 import json
 import queue
 import sqlite3

@@ -1,3 +1,13 @@
+"""Comunicação USB-serial com o ESP32 do painel de alerta.
+
+Envia o estado de fadiga ("0" a "3" + quebra de linha) só quando ele muda e lê a
+resposta do firmware. Também lê as linhas "GPS,lat,lon" do módulo NEO-6M ligado ao
+ESP32 e guarda a última posição válida para os eventos. Sem placa conectada, o app
+segue sem hardware (dry-run). Porta detectada por config.ESP32_USB_HINT ou, se houver
+uma só porta serial, por ela.
+Se config.ALERT_LATENCY_LOG estiver definido, grava a latência de cada troca de
+estado em JSONL (resumo com latencia_alerta.py).
+"""
 import json
 import time
 
@@ -83,7 +93,7 @@ class AlertHardware:
             self.connection.write((state + "\n").encode("utf-8"))
             if medir:
                 # O firmware imprime depois de acionar LED/buzzer: a resposta marca o acionamento (+ volta pela serial).
-                # ponytail: readline bloqueia o laço só nas trocas de estado (~10 ms, EXP-005).
+                # ponytail: readline bloqueia o laço só nas trocas de estado (~10 ms medidos).
                 resposta = ler_resposta(self.connection, state)
                 t_fim = time.perf_counter()
                 linha = {"estado": state, "ms_frame_ate_resposta": (t_fim - t_frame) * 1000,

@@ -1,3 +1,12 @@
+"""Firmware MicroPython do ESP32: painel físico de alerta.
+
+Lê pela USB-serial o estado enviado pelo notebook ("0" atento, "1" fadiga leve,
+"2" fadiga grave, "3" dormindo), acende os LEDs (pinos 12, 14 e 27), aciona o buzzer
+(PWM no pino 26) e responde com uma linha de texto. Lê o GPS NEO-6M pela UART2
+(RX 16, TX 17) e envia "GPS,lat,lon" ou "GPS,sem_fix" ao notebook.
+Gravação: mpremote cp gps.py :gps.py + cp main.py :main.py (ver docs/hardware.md).
+"""
+
 from machine import Pin, PWM, UART
 import select
 import sys

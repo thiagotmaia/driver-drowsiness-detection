@@ -39,7 +39,8 @@ data/
 datasets/
 *.avi
 training/models/
-runs/
+runs/*
+!runs/*.json
 *.db
 .venv*/
 yolov8n.pt

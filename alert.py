@@ -1,3 +1,7 @@
+"""Alarme sonoro local no notebook (pygame), tocado em loop enquanto o estado de alerta durar.
+
+Arquivo de som em config.ALARM_SOUND. Usado por main.py.
+"""
 import pygame
 
 import config

@@ -1,3 +1,8 @@
+"""Teste de bancada do ESP32: acende cada LED e toca o buzzer em sequência.
+
+Serve para conferir a montagem antes de gravar o main.py. Pinos iguais aos do firmware.
+"""
+
 from machine import Pin, PWM
 import time
 

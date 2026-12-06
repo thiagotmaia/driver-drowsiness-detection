@@ -1,3 +1,10 @@
+"""Medidas geométricas da malha facial do MediaPipe (478 pontos).
+
+EAR (abertura dos olhos), MAR (abertura da boca), inclinação da cabeça (roll) e
+caixas no formato YOLO. Usado por landmarks.py, prepare_dataset.py e
+baseline_ear_mar.py. Testes: python training/test_geometry.py.
+"""
+
 import math
 
 import numpy as np
