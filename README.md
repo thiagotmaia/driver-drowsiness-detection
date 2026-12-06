@@ -1,467 +1,124 @@
 # Driver Drowsiness Detection
 
-Sistema para detecção de sonolência e fadiga de motoristas utilizando visão computacional, inteligência artificial e integração com hardware embarcado.
+Protótipo de detecção de sonolência em motoristas desenvolvido como Trabalho de Conclusão de Curso (vertente SmartCity). Uma webcam observa o motorista, um modelo YOLOv8n roda no notebook e classifica olhos abertos, olhos fechados e bocejo, um ESP32 aciona LEDs e buzzer, e os eventos de fadiga vão para uma API com PostgreSQL e um dashboard web de frota.
 
-O projeto faz parte de um Trabalho de Conclusão de Curso e está sendo desenvolvido de forma incremental, com foco não apenas na detecção visual, mas também em desempenho, arquitetura, métricas, segurança, integração com ESP32 e análise de eventos.
+> Projeto acadêmico e experimental. Não é um dispositivo de segurança automotiva certificado nem substitui sistemas homologados de monitoramento de motoristas.
 
----
-
-## Sobre o projeto
-
-A proposta é monitorar o motorista em tempo real por meio de uma câmera e identificar sinais associados à sonolência e à perda de atenção.
-
-Entre os sinais estudados estão:
-
-* fechamento prolongado dos olhos;
-* microsono;
-* bocejos;
-* frequência e duração do fechamento ocular;
-* orientação da cabeça;
-* desvio de atenção;
-* combinação temporal de diferentes sinais de fadiga.
-
-Quando uma condição de risco é identificada, o sistema poderá emitir alertas locais e físicos, além de registrar o evento para análise posterior.
-
----
-
-## Estado atual
-
-### Implementado
-
-Atualmente o protótipo possui:
-
-* captura de vídeo pela câmera do notebook;
-* processamento utilizando OpenCV;
-* modelo YOLO para detecção ocular;
-* identificação de olhos fechados;
-* temporização do período de fechamento;
-* alerta visual;
-* alerta sonoro utilizando `pygame`;
-* interface em tempo real sobre o vídeo.
-
-O fluxo atual é:
+## Arquitetura
 
 ```text
-Câmera do notebook
-        ↓
-      OpenCV
-        ↓
-       YOLO
-        ↓
-Detecção dos olhos
-        ↓
-Análise do tempo
-        ↓
-Alerta visual/sonoro
+Webcam -> main.py (OpenCV + YOLOv8n, detector.py)
+            |-> estado de fadiga 0 a 3 (events.py)
+            |-> alarme sonoro local (alert.py)
+            |-> USB-serial -> ESP32: LEDs + buzzer + GPS NEO-6M (hardware.py, firmware/esp32_alert/)
+            '-> fila SQLite edge.db -> API FastAPI + PostgreSQL (api/) -> dashboard React (dashboard/)
 ```
 
----
-
-## Em desenvolvimento
-
-As próximas evoluções incluem:
-
-* refatoração da arquitetura atual;
-* separação entre captura, detecção e regras de fadiga;
-* comunicação serial com ESP32;
-* LEDs e buzzer físico;
-* detecção de microsono;
-* landmarks faciais;
-* análise de bocejo;
-* diferenciação entre bocejo e fala;
-* análise da orientação da cabeça;
-* detecção de desvio de atenção;
-* motor de decisão para classificação dos níveis de fadiga;
-* coleta de métricas de desempenho.
-
----
-
-## Planejado
-
-Também fazem parte da evolução prevista:
-
-* API para recebimento de eventos;
-* PostgreSQL;
-* dashboard de monitoramento;
-* histórico de eventos;
-* métricas por motorista e período;
-* benchmarks de latência;
-* análise de FPS;
-* avaliação de Precision e Recall;
-* mAP do modelo;
-* testes de carga da API e banco de dados;
-* avaliação futura de execução em Edge AI.
-
----
-
-# Arquitetura
-
-A arquitetura planejada separa as responsabilidades do sistema.
-
-```text
-                     CÂMERA
-                       ↓
-                VISÃO COMPUTACIONAL
-                OpenCV / YOLO
-                       ↓
-               ANÁLISE DE SINAIS
-                       ↓
-               MOTOR DE FADIGA
-                  ↙          ↘
-                 ↓            ↓
-              ESP32          API
-                 ↓            ↓
-         Alertas físicos   PostgreSQL
-                              ↓
-                          Dashboard
-```
-
-O processamento principal de visão computacional será executado inicialmente no notebook.
-
-O ESP32 será utilizado como controlador dos dispositivos físicos de alerta, e não como responsável pela execução do modelo principal de IA.
-
----
-
-# Hardware
-
-## Disponível atualmente
-
-* notebook;
-* câmera integrada;
-* ESP32 DevKit / ESP32 ESP-32S;
-* kit de prototipagem.
-
-## Possíveis componentes adicionais
-
-* LEDs;
-* buzzer;
-* motor vibratório;
-* display OLED;
-* componentes eletrônicos necessários para acionamento seguro.
-
-A comunicação inicial entre notebook e ESP32 será realizada por USB utilizando comunicação serial.
-
-Exemplo:
-
-```text
-Python
-   ↓
-"DANGER"
-   ↓
-Serial USB
-   ↓
-ESP32
-   ↓
-LED + buzzer + vibração
-```
-
----
-
-# Tecnologias
-
-## Visão computacional
-
-* Python
-* OpenCV
-* Ultralytics YOLO
-
-## Áudio
-
-* pygame
-
-## Hardware
-
-* ESP32
-* comunicação Serial
-
-## Tecnologias em avaliação
-
-* MediaPipe;
-* FastAPI;
-* PostgreSQL;
-* React;
-* Docker.
-
-A presença nesta seção não significa necessariamente que todas essas tecnologias já estejam implementadas.
-
----
-
-# Requisitos técnicos
-
-O projeto possui metas iniciais de desempenho que deverão ser validadas experimentalmente.
-
-### Captura e processamento
-
-Meta:
-
-```text
-FPS >= 30
-```
-
-Como referência:
-
-```text
-1000 ms / 30 FPS ≈ 33,3 ms
-```
-
-FPS e latência serão medidos separadamente.
-
-### Microsono
-
-Requisito inicial em estudo:
-
-```text
-fechamento ocular > 1500 ms
-```
-
-Após a confirmação de uma condição crítica, a meta é gerar o alerta com baixa latência.
-
-Os thresholds definitivos deverão ser sustentados por literatura científica e resultados experimentais.
-
----
-
-# Métricas
-
-O sistema será avaliado utilizando métricas quantitativas.
-
-Para os modelos de visão computacional:
-
-* Precision;
-* Recall;
-* F1-score;
-* mAP@0.5;
-* mAP@0.5:0.95;
-* matriz de confusão.
-
-Para desempenho:
-
-* FPS;
-* latência média;
-* latência mínima e máxima;
-* P95/P99 quando aplicável;
-* consumo computacional.
-
-Também serão analisados:
-
-* falsos positivos;
-* falsos negativos;
-* desempenho sob diferentes condições de iluminação;
-* impacto da distância e posição do rosto.
-
----
-
-# Estrutura atual
-
-O protótipo ainda está em processo de refatoração.
-
-```text
-driver-drowsiness-detection/
-│
-├── README.md
-├── CONTEXTO_MESTRE_TCC.md
-├── requirements.txt
-│
-├── main.py
-├── detector.py
-├── alert.py
-├── config.py
-│
-├── best.pt
-├── alarm.wav
-│
-└── docs/
-```
-
-A estrutura será gradualmente migrada para uma arquitetura modular semelhante a:
-
-```text
-vision/
-└── src/
-    └── drowsiness/
-        ├── capture/
-        ├── detection/
-        ├── fatigue/
-        ├── alerts/
-        ├── hardware/
-        ├── models/
-        └── config/
-```
-
-O objetivo é evitar concentração excessiva de responsabilidades em arquivos únicos e tornar o sistema mais fácil de testar, evoluir e explicar tecnicamente.
-
----
-
-# Executando o protótipo atual
-
-## Requisitos
-
-Recomenda-se utilizar um ambiente virtual Python.
-
-Criar:
+- A inferência roda no notebook (borda). O ESP32 só aciona o alerta físico e lê o GPS.
+- O envio para a API ocorre em uma thread separada. Sem rede, os eventos ficam no `edge.db` e são reenviados depois.
+- Estados do painel: `0` atento, `1` fadiga leve, `2` fadiga grave, `3` dormindo. Os limiares de tempo estão em `config.py`.
+
+## Estrutura do repositório
+
+| Caminho | Conteúdo |
+|---|---|
+| `main.py`, `detector.py`, `events.py`, `alert.py`, `hardware.py`, `config.py` | Aplicação de borda (cada arquivo tem um cabeçalho com finalidade, entradas e saídas) |
+| `models/dmd_v2.pt` | Modelo usado pelo app (YOLOv8n treinado no DMD, versão v2) |
+| `models/dmd_v1.pt`, `best.pt` | Versões anteriores (v1 e modelo inicial v0), mantidas para comparação |
+| `firmware/esp32_alert/` | Firmware MicroPython do ESP32 (`main.py`, `gps.py`), teste de bancada e simulação Wokwi |
+| `api/` | API REST, `schema.sql` (DDL), dados de exemplo e testes |
+| `dashboard/` | Dashboard React + TypeScript (Vite) |
+| `training/` | Preparação do dataset, treino, avaliação, baseline EAR/MAR e verificação do app |
+| `training/kaggle/treino-dmd-v2.ipynb` | Notebook do Kaggle usado no treino do modelo v2 (GPU) |
+| `runs/*.json`, `latencia_*.json(l)` | Resultados brutos dos experimentos (ver abaixo) |
+| `benchmark.py`, `latencia_esp32.py`, `latencia_alerta.py` | Scripts de medição de desempenho |
+| `docs/` | Guia do usuário, hardware e bancada, contrato da API, protocolo de captura e termo de consentimento |
+
+## Instalação
+
+Requisitos: Python 3.12 ou superior, Node.js 18 ou superior, PostgreSQL 16 (ou Docker) e, opcionalmente, um ESP32 com LEDs, buzzer e GPS NEO-6M.
 
 ```bash
 python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r api/requirements.txt
 ```
 
-Ativar no macOS/Linux:
+O MediaPipe só é usado na preparação do dataset e no baseline EAR/MAR. Ele fica em um ambiente separado (`.venv-mp`, Python 3.12, MediaPipe 0.10.21), porque o MediaPipe 1.0.1 aborta no macOS:
 
 ```bash
-source .venv/bin/activate
+python3.12 -m venv .venv-mp && .venv-mp/bin/pip install -r training/requirements.txt mediapipe==0.10.21
 ```
 
-Instalar as dependências:
+## Execução
+
+1. Banco e API (detalhes em [api/README.md](api/README.md)):
+
+   ```bash
+   docker compose up -d               # ou um PostgreSQL local com o banco drowsiness
+   uvicorn main:app --app-dir api --port 8000
+   ```
+
+2. Dashboard (detalhes em [dashboard/README.md](dashboard/README.md)):
+
+   ```bash
+   cd dashboard && npm install && npm run dev
+   ```
+
+3. Firmware do ESP32 (uma vez; pinos e montagem em [docs/hardware.md](docs/hardware.md)):
+
+   ```bash
+   mpremote cp firmware/esp32_alert/gps.py :gps.py + cp firmware/esp32_alert/main.py :main.py
+   ```
+
+4. Aplicação de borda:
+
+   ```bash
+   python main.py
+   ```
+
+   Sem ESP32 conectado, o app roda sem o painel físico. Com `API_URL` vazio em `config.py`, o envio de eventos fica desativado.
+
+O passo a passo completo, com solução de problemas, está no [guia do usuário](docs/guia_usuario.md). O contrato da API está em [docs/api_contract.md](docs/api_contract.md).
+
+## Treino e avaliação
+
+O dataset principal é o DMD (Driver Monitoring Dataset). Frames, vídeos e rótulos não são versionados, porque a licença do DMD (CC BY-NC-ND 4.0) não permite redistribuição. Para reproduzir:
 
 ```bash
-pip install -r requirements.txt
+.venv-mp/bin/python training/prepare_dmd.py --root <pasta_do_DMD>     # gera data/yolo
+python training/train.py --device mps                                  # ou o notebook do Kaggle em training/kaggle/
+python training/evaluate.py --weights models/dmd_v2.pt                 # precisão, recall, F1, mAP e matriz de confusão
+python training/verify_app.py --root <pasta_do_DMD> --only <participantes_de_teste> --out runs/verify_app_v2.json
+.venv-mp/bin/python training/baseline_ear_mar.py --root <pasta_do_DMD> --val <participantes> --test <participantes>
+python benchmark.py --video teste.mp4 --frames 300 --out runs/benchmark_v2_cpu.json
 ```
 
-Executar:
+Mais detalhes em [training/README.md](training/README.md).
+
+## Resultados versionados
+
+| Arquivo | O que contém |
+|---|---|
+| `runs/confusao_v2.json` | Matrizes de confusão do modelo v2 (validação e teste) |
+| `runs/verify_app_v1.json`, `runs/verify_app_v2.json` | Decisão do app comparada à anotação humana do DMD nos participantes de teste |
+| `runs/baseline_ear_mar.json`, `runs/baseline_ear_mar_frames.json` | Baseline geométrico EAR/MAR (MediaPipe) e medidas por frame |
+| `runs/benchmark_v2_cpu.json` | Latência de inferência e FPS do v2 na CPU do notebook |
+| `latencia_esp32*.json` | Latência do comando serial notebook -> ESP32 -> resposta |
+| `latencia_alerta*.jsonl`, `latencia_alerta*.json` | Latência ponta a ponta do alerta (frame até resposta da placa), registros brutos e resumo |
+
+Os arquivos com sufixo `_m5` foram medidos no notebook Apple M5. Os demais `latencia_*` foram medidos no notebook Windows da bancada.
+
+## Testes
 
 ```bash
-python main.py
+python test_events.py
+python api/test_api.py                 # usa o banco drowsiness_test
+python api/test_persistencia.py
+python firmware/esp32_alert/test_gps.py
+cd dashboard && npm run build
 ```
 
-A aplicação deverá solicitar acesso à câmera caso seja a primeira execução no sistema operacional.
+## Contribuição
 
----
-
-# Funcionamento atual
-
-O arquivo `detector.py` carrega o modelo YOLO e analisa as detecções realizadas em cada frame.
-
-Quando uma classe correspondente a olhos fechados é identificada, o sistema retorna esse estado para a aplicação principal.
-
-O `main.py` controla a duração do fechamento ocular.
-
-Quando o período definido é atingido, o sistema:
-
-* altera a interface visual;
-* exibe estado crítico;
-* reproduz o alerta sonoro.
-
-Essa implementação representa o baseline atual e será refatorada sem mudança inicial de comportamento.
-
----
-
-# Estratégia de desenvolvimento
-
-O projeto será desenvolvido de forma incremental.
-
-## MVP atual
-
-```text
-Câmera
-↓
-YOLO
-↓
-Olhos fechados
-↓
-Temporização
-↓
-Alerta
-```
-
-## Próximo MVP
-
-```text
-Câmera
-↓
-Detecção
-↓
-Motor de fadiga
-↓
-ESP32
-↓
-Alerta físico
-```
-
-## Evoluções seguintes
-
-```text
-Landmarks
-↓
-Bocejo
-↓
-Cabeça / atenção
-↓
-Motor de decisão
-↓
-API
-↓
-PostgreSQL
-↓
-Dashboard
-```
-
----
-
-# Roadmap
-
-* [x] Captura da câmera do notebook.
-* [x] Detecção com YOLO.
-* [x] Identificação de olhos fechados.
-* [x] Alerta sonoro.
-* [ ] Refatorar arquitetura.
-* [ ] Criar testes automatizados.
-* [ ] Medir FPS e latência do baseline.
-* [ ] Integrar ESP32 via Serial.
-* [ ] Implementar alerta físico.
-* [ ] Implementar lógica de microsono.
-* [ ] Avaliar landmarks faciais.
-* [ ] Implementar detecção de bocejo.
-* [ ] Implementar análise de atenção.
-* [ ] Criar motor de fadiga.
-* [ ] Criar API.
-* [ ] Integrar PostgreSQL.
-* [ ] Desenvolver dashboard.
-* [ ] Executar benchmarks.
-* [ ] Consolidar resultados experimentais.
-
----
-
-# Organização do Git e commits
-
-Branches, Pull Requests, commits semânticos, regras de dados e uso de IA estão em [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
-
-# Documentação técnica
-
-O arquivo:
-
-```text
-CONTEXTO_MESTRE_TCC.md
-```
-
-mantém o contexto técnico completo do projeto.
-
-Ele contém:
-
-* decisões arquiteturais;
-* requisitos;
-* pendências;
-* experimentos;
-* hardware;
-* métricas;
-* roadmap;
-* regras de desenvolvimento.
-
-Decisões relevantes deverão ser documentadas durante a evolução do projeto.
-
----
-
-# Origem do protótipo
-
-O estado inicial deste projeto utiliza como referência uma implementação anterior de reconhecimento de sonolência.
-
-A partir dessa base, o sistema está sendo reorganizado e expandido para atender aos objetivos acadêmicos e técnicos do TCC, incluindo arquitetura modular, análise temporal de fadiga, hardware embarcado, métricas de desempenho, persistência de eventos e monitoramento.
-
-A origem e utilização de código de terceiros deverão respeitar as permissões e condições aplicáveis ao projeto original.
-
----
-
-# Aviso
-
-Este projeto possui finalidade acadêmica e experimental.
-
-O sistema não deve ser considerado um dispositivo de segurança automotiva certificado nem utilizado como substituto de sistemas homologados de monitoramento de motoristas.
+Branches, Pull Requests, Conventional Commits e regras de dados e privacidade estão em [CONTRIBUTING.md](CONTRIBUTING.md).

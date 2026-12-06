@@ -1,0 +1,29 @@
+{
+ "amostras": 300,
+ "inferencia_ms": {
+  "media": 15.179458318161778,
+  "mediana": 15.056207950692624,
+  "p95": 16.097874962724745,
+  "min": 14.16008302476257,
+  "max": 18.421208951622248
+ },
+ "deteccao_completa_ms": {
+  "media": 16.043153628706932,
+  "mediana": 15.90424997266382,
+  "p95": 17.020999977830797,
+  "min": 15.026125009171665,
+  "max": 19.505749980453402
+ },
+ "fps_deteccao": 62.33188456231216,
+ "ambiente": {
+  "so": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "cpu": "arm",
+  "python": "3.14.7",
+  "torch": "2.14.0",
+  "ultralytics": "8.4.144",
+  "dispositivo": "cpu",
+  "mps": true,
+  "cuda": false
+ },
+ "observacao": "FPS considera só detect() (inferência + desenho); não inclui captura da câmera nem cv2.imshow."
+}

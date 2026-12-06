@@ -1,0 +1,73 @@
+{
+ "modelo": "models/dmd_v2.pt",
+ "confianca": 0.6,
+ "um_frame_a_cada": 3,
+ "por_participante": {
+  "gA_5": {
+   "olhos_fechados": {
+    "VP": 180,
+    "FP": 0,
+    "FN": 5,
+    "VN": 1037,
+    "frames": 1222,
+    "precisao": 1.0,
+    "recall": 0.972972972972973,
+    "acuracia": 0.9959083469721768
+   },
+   "bocejo": {
+    "VP": 52,
+    "FP": 7,
+    "FN": 15,
+    "VN": 1148,
+    "frames": 1222,
+    "precisao": 0.8813559322033898,
+    "recall": 0.7761194029850746,
+    "acuracia": 0.9819967266775778
+   }
+  },
+  "gZ_37": {
+   "olhos_fechados": {
+    "VP": 93,
+    "FP": 0,
+    "FN": 48,
+    "VN": 954,
+    "frames": 1095,
+    "precisao": 1.0,
+    "recall": 0.6595744680851063,
+    "acuracia": 0.9561643835616438
+   },
+   "bocejo": {
+    "VP": 53,
+    "FP": 7,
+    "FN": 37,
+    "VN": 998,
+    "frames": 1095,
+    "precisao": 0.8833333333333333,
+    "recall": 0.5888888888888889,
+    "acuracia": 0.9598173515981735
+   }
+  }
+ },
+ "total": {
+  "olhos_fechados": {
+   "VP": 273,
+   "FP": 0,
+   "FN": 53,
+   "VN": 1991,
+   "frames": 2317,
+   "precisao": 1.0,
+   "recall": 0.8374233128834356,
+   "acuracia": 0.9771255934397929
+  },
+  "bocejo": {
+   "VP": 105,
+   "FP": 14,
+   "FN": 52,
+   "VN": 2146,
+   "frames": 2317,
+   "precisao": 0.8823529411764706,
+   "recall": 0.6687898089171974,
+   "acuracia": 0.971514889943893
+  }
+ }
+}
