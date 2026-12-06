@@ -1,0 +1,228 @@
+{"estado": "0", "ms_frame_ate_resposta": 2923.163800000111, "ms_serial": 10.13260000036098, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 136.3}
+{"estado": "1", "ms_frame_ate_resposta": 49.67370000031224, "ms_serial": 12.53510000060487, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 25.1, "ms_inferencia": 29.8}
+{"estado": "0", "ms_frame_ate_resposta": 48.663200000191864, "ms_serial": 11.13080000050104, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 31.5}
+{"estado": "1", "ms_frame_ate_resposta": 49.66380000041681, "ms_serial": 10.628700000779645, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 31.4, "ms_inferencia": 32.9}
+{"estado": "0", "ms_frame_ate_resposta": 41.2914999997156, "ms_serial": 6.102000000282715, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 29.8}
+{"estado": "1", "ms_frame_ate_resposta": 46.11970000041765, "ms_serial": 8.581199999753153, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 38.8, "ms_inferencia": 30.5}
+{"estado": "2", "ms_frame_ate_resposta": 47.906699999657576, "ms_serial": 7.084900000336347, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 23.2, "ms_inferencia": 35.0}
+{"estado": "0", "ms_frame_ate_resposta": 45.652800000425486, "ms_serial": 10.087100000419014, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 30.0}
+{"estado": "1", "ms_frame_ate_resposta": 41.29220000049827, "ms_serial": 6.624399999964226, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 31.9, "ms_inferencia": 28.2}
+{"estado": "0", "ms_frame_ate_resposta": 48.4917999992831, "ms_serial": 10.144099999706668, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 32.4}
+{"estado": "1", "ms_frame_ate_resposta": 49.998499999674095, "ms_serial": 12.733300000036252, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 40.7, "ms_inferencia": 30.5}
+{"estado": "0", "ms_frame_ate_resposta": 52.71739999989222, "ms_serial": 13.156099999832804, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 33.9}
+{"estado": "1", "ms_frame_ate_resposta": 43.94820000015898, "ms_serial": 10.729999999966822, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 21.7, "ms_inferencia": 30.2}
+{"estado": "0", "ms_frame_ate_resposta": 48.97250000067288, "ms_serial": 15.163500000198837, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 27.9}
+{"estado": "1", "ms_frame_ate_resposta": 49.62599999998929, "ms_serial": 9.788100000150735, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 22.2, "ms_inferencia": 33.1}
+{"estado": "0", "ms_frame_ate_resposta": 48.90909999994619, "ms_serial": 12.13590000043041, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 30.2}
+{"estado": "1", "ms_frame_ate_resposta": 46.971900000244204, "ms_serial": 10.769500000606058, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 29.3, "ms_inferencia": 29.7}
+{"estado": "0", "ms_frame_ate_resposta": 49.615100000664825, "ms_serial": 15.146700000514102, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 28.6}
+{"estado": "1", "ms_frame_ate_resposta": 49.76410000017495, "ms_serial": 12.092500000107975, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 15.9, "ms_inferencia": 31.0}
+{"estado": "2", "ms_frame_ate_resposta": 54.93229999956384, "ms_serial": 13.722400000006019, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 26.4, "ms_inferencia": 34.9}
+{"estado": "3", "ms_frame_ate_resposta": 67.95909999982541, "ms_serial": 16.833899999255664, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 4.4, "ms_inferencia": 33.9}
+{"estado": "0", "ms_frame_ate_resposta": 43.70030000063707, "ms_serial": 5.690100000720122, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 31.6}
+{"estado": "0", "ms_frame_ate_resposta": 1963.8931999998022, "ms_serial": 14.087000000472472, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 52.5}
+{"estado": "1", "ms_frame_ate_resposta": 46.06640000019979, "ms_serial": 10.772600000564125, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 1.8, "ms_inferencia": 29.6}
+{"estado": "2", "ms_frame_ate_resposta": 52.49050000020361, "ms_serial": 12.303999999858206, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 2.2, "ms_inferencia": 33.5}
+{"estado": "3", "ms_frame_ate_resposta": 45.093299999280134, "ms_serial": 7.743299999674491, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 16.9, "ms_inferencia": 30.7}
+{"estado": "0", "ms_frame_ate_resposta": 47.65459999998711, "ms_serial": 10.278300000209128, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 30.6}
+{"estado": "1", "ms_frame_ate_resposta": 44.66680000041379, "ms_serial": 10.029799999756506, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 16.4, "ms_inferencia": 29.7}
+{"estado": "2", "ms_frame_ate_resposta": 56.63670000012644, "ms_serial": 9.126599999945029, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 38.8, "ms_inferencia": 40.5}
+{"estado": "3", "ms_frame_ate_resposta": 51.40750000009575, "ms_serial": 14.784299999519135, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 43.2, "ms_inferencia": 30.3}
+{"estado": "0", "ms_frame_ate_resposta": 49.6434999995472, "ms_serial": 11.700099999870872, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 31.9}
+{"estado": "1", "ms_frame_ate_resposta": 45.21930000009888, "ms_serial": 7.595699999910721, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 21.5, "ms_inferencia": 31.2}
+{"estado": "0", "ms_frame_ate_resposta": 44.64869999992516, "ms_serial": 8.740400000533555, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 29.9}
+{"estado": "1", "ms_frame_ate_resposta": 47.73010000008071, "ms_serial": 9.477999999944586, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 24.2, "ms_inferencia": 30.9}
+{"estado": "2", "ms_frame_ate_resposta": 47.20240000006015, "ms_serial": 8.235899999817775, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 41.7, "ms_inferencia": 35.2}
+{"estado": "0", "ms_frame_ate_resposta": 43.76239999965037, "ms_serial": 9.131199999501405, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 31.1}
+{"estado": "1", "ms_frame_ate_resposta": 37.61830000075861, "ms_serial": 4.5365000005404, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 26.1, "ms_inferencia": 28.6}
+{"estado": "0", "ms_frame_ate_resposta": 49.3027999991682, "ms_serial": 15.104199999768753, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 28.2}
+{"estado": "0", "ms_frame_ate_resposta": 2405.6761000001643, "ms_serial": 9.139600000708015, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 135.8}
+{"estado": "0", "ms_frame_ate_resposta": 2186.378800000057, "ms_serial": 9.073600000192528, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 56.0}
+{"estado": "0", "ms_frame_ate_resposta": 1880.7053999917116, "ms_serial": 8.758699987083673, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 58.1}
+{"estado": "1", "ms_frame_ate_resposta": 54.74710001726635, "ms_serial": 13.481300004059449, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 15.5, "ms_inferencia": 38.4}
+{"estado": "0", "ms_frame_ate_resposta": 53.3720999956131, "ms_serial": 5.436600011307746, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 42.1}
+{"estado": "0", "ms_frame_ate_resposta": 2094.1677000082564, "ms_serial": 5.102800001623109, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 88.6}
+{"estado": "0", "ms_frame_ate_resposta": 1896.3694999984, "ms_serial": 6.602600013138726, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 56.9}
+{"estado": "0", "ms_frame_ate_resposta": 2139.294099994004, "ms_serial": 11.844599997857586, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 91.2}
+{"estado": "0", "ms_frame_ate_resposta": 2129.1335000132676, "ms_serial": 10.666299989679828, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 56.6}
+{"estado": "1", "ms_frame_ate_resposta": 45.92420000699349, "ms_serial": 4.518300003837794, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 32.0, "ms_inferencia": 38.2}
+{"estado": "0", "ms_frame_ate_resposta": 46.66859999997541, "ms_serial": 4.798600013600662, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 39.2}
+{"estado": "1", "ms_frame_ate_resposta": 52.3737000185065, "ms_serial": 10.046000010333955, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 1.2, "ms_inferencia": 39.0}
+{"estado": "0", "ms_frame_ate_resposta": 45.52179999882355, "ms_serial": 5.304399994201958, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 37.4}
+{"estado": "1", "ms_frame_ate_resposta": 63.902299996698275, "ms_serial": 11.485099996207282, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 27.2, "ms_inferencia": 48.6}
+{"estado": "2", "ms_frame_ate_resposta": 59.188100014580414, "ms_serial": 12.30760000180453, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 9.3, "ms_inferencia": 43.5}
+{"estado": "0", "ms_frame_ate_resposta": 69.25339999725111, "ms_serial": 12.742199993226677, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 53.5}
+{"estado": "1", "ms_frame_ate_resposta": 62.68659999477677, "ms_serial": 10.432099981699139, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 38.3, "ms_inferencia": 48.4}
+{"estado": "0", "ms_frame_ate_resposta": 52.44599998695776, "ms_serial": 4.640599974663928, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 44.7}
+{"estado": "1", "ms_frame_ate_resposta": 49.794499995186925, "ms_serial": 3.9078000118024647, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 15.4, "ms_inferencia": 42.2}
+{"estado": "0", "ms_frame_ate_resposta": 56.5028999990318, "ms_serial": 8.710499998414889, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 44.5}
+{"estado": "1", "ms_frame_ate_resposta": 55.97600000328384, "ms_serial": 9.130099992034957, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 28.3, "ms_inferencia": 43.0}
+{"estado": "0", "ms_frame_ate_resposta": 55.51139998715371, "ms_serial": 8.31469998229295, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 44.4}
+{"estado": "1", "ms_frame_ate_resposta": 87.94890000717714, "ms_serial": 10.46620000852272, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 13.0, "ms_inferencia": 71.2}
+{"estado": "0", "ms_frame_ate_resposta": 84.54859998892061, "ms_serial": 10.46309998491779, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 69.5}
+{"estado": "1", "ms_frame_ate_resposta": 53.98539997986518, "ms_serial": 8.44959999085404, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 2.4, "ms_inferencia": 42.0}
+{"estado": "0", "ms_frame_ate_resposta": 58.189300005324185, "ms_serial": 13.00110001466237, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 42.0}
+{"estado": "1", "ms_frame_ate_resposta": 87.35089999390766, "ms_serial": 13.350499997613952, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 37.1, "ms_inferencia": 68.5}
+{"estado": "2", "ms_frame_ate_resposta": 85.30349997454323, "ms_serial": 6.008599972119555, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 15.3, "ms_inferencia": 73.1}
+{"estado": "0", "ms_frame_ate_resposta": 80.31130000017583, "ms_serial": 13.139299990143627, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 63.1}
+{"estado": "1", "ms_frame_ate_resposta": 63.31320002209395, "ms_serial": 12.20840000314638, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 13.8, "ms_inferencia": 47.5}
+{"estado": "2", "ms_frame_ate_resposta": 55.15859997831285, "ms_serial": 6.299999979091808, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 30.4, "ms_inferencia": 44.9}
+{"estado": "3", "ms_frame_ate_resposta": 76.77780001540668, "ms_serial": 12.441500002751127, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 23.1, "ms_inferencia": 47.1}
+{"estado": "0", "ms_frame_ate_resposta": 67.61769999866374, "ms_serial": 4.65809999150224, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 58.2}
+{"estado": "0", "ms_frame_ate_resposta": 8550.279999995837, "ms_serial": 4.978799988748506, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 66.0}
+{"estado": "1", "ms_frame_ate_resposta": 45.697699999436736, "ms_serial": 7.604899990838021, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 7.5, "ms_inferencia": 33.4}
+{"estado": "0", "ms_frame_ate_resposta": 53.402300021843985, "ms_serial": 14.178100012941286, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 35.9}
+{"estado": "1", "ms_frame_ate_resposta": 80.86079999338835, "ms_serial": 13.531000004149973, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 67.4, "ms_inferencia": 62.1}
+{"estado": "0", "ms_frame_ate_resposta": 75.57439999072812, "ms_serial": 8.634500001790002, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 62.0}
+{"estado": "1", "ms_frame_ate_resposta": 51.389600004768, "ms_serial": 12.151300004916266, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 20.6, "ms_inferencia": 35.8}
+{"estado": "0", "ms_frame_ate_resposta": 55.47829999704845, "ms_serial": 11.721299990313128, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 39.7}
+{"estado": "1", "ms_frame_ate_resposta": 55.774300009943545, "ms_serial": 13.400800002273172, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 29.1, "ms_inferencia": 38.6}
+{"estado": "0", "ms_frame_ate_resposta": 52.931100013665855, "ms_serial": 6.538700021337718, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 43.0}
+{"estado": "1", "ms_frame_ate_resposta": 57.396799995331094, "ms_serial": 12.289200007217005, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 6.5, "ms_inferencia": 41.5}
+{"estado": "2", "ms_frame_ate_resposta": 63.07469998137094, "ms_serial": 12.954899983014911, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 8.8, "ms_inferencia": 45.9}
+{"estado": "0", "ms_frame_ate_resposta": 49.444800009950995, "ms_serial": 7.055199996102601, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 38.9}
+{"estado": "1", "ms_frame_ate_resposta": 47.88399999961257, "ms_serial": 4.284299997380003, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 8.4, "ms_inferencia": 40.2}
+{"estado": "0", "ms_frame_ate_resposta": 60.93000000691973, "ms_serial": 13.049500004854053, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 44.6}
+{"estado": "1", "ms_frame_ate_resposta": 45.86759998346679, "ms_serial": 3.888999985065311, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 7.5, "ms_inferencia": 38.3}
+{"estado": "2", "ms_frame_ate_resposta": 61.508199985837564, "ms_serial": 11.821199994301423, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 0.4, "ms_inferencia": 45.5}
+{"estado": "3", "ms_frame_ate_resposta": 71.7307000013534, "ms_serial": 14.98929999070242, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 15.6, "ms_inferencia": 39.7}
+{"estado": "0", "ms_frame_ate_resposta": 49.11710001761094, "ms_serial": 6.576000014320016, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 38.9}
+{"estado": "1", "ms_frame_ate_resposta": 58.58709997846745, "ms_serial": 7.437099993694574, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 22.1, "ms_inferencia": 47.1}
+{"estado": "2", "ms_frame_ate_resposta": 67.9297000169754, "ms_serial": 12.16990000102669, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 29.8, "ms_inferencia": 51.7}
+{"estado": "0", "ms_frame_ate_resposta": 51.94159998791292, "ms_serial": 7.3410999902989715, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 41.0}
+{"estado": "1", "ms_frame_ate_resposta": 49.19119999976829, "ms_serial": 9.081700001843274, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 24.2, "ms_inferencia": 36.8}
+{"estado": "0", "ms_frame_ate_resposta": 61.38089997693896, "ms_serial": 8.932999975513667, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 48.5}
+{"estado": "1", "ms_frame_ate_resposta": 70.81049997941591, "ms_serial": 8.81400000071153, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 61.3, "ms_inferencia": 57.8}
+{"estado": "2", "ms_frame_ate_resposta": 48.40960001456551, "ms_serial": 4.761499993037432, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 36.0, "ms_inferencia": 40.0}
+{"estado": "0", "ms_frame_ate_resposta": 66.96389999706298, "ms_serial": 13.94469998194836, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 48.4}
+{"estado": "1", "ms_frame_ate_resposta": 82.93570001842454, "ms_serial": 10.059499996714294, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 38.7, "ms_inferencia": 67.9}
+{"estado": "0", "ms_frame_ate_resposta": 57.83929998870008, "ms_serial": 14.244899997720495, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 40.0}
+{"estado": "1", "ms_frame_ate_resposta": 57.46869998984039, "ms_serial": 10.901800007559359, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 16.3, "ms_inferencia": 43.1}
+{"estado": "2", "ms_frame_ate_resposta": 49.40379998879507, "ms_serial": 6.549399986397475, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 41.4, "ms_inferencia": 39.5}
+{"estado": "0", "ms_frame_ate_resposta": 58.31429999670945, "ms_serial": 13.442099996609613, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 40.5}
+{"estado": "1", "ms_frame_ate_resposta": 55.30430001090281, "ms_serial": 10.811000014655292, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 39.5, "ms_inferencia": 40.2}
+{"estado": "0", "ms_frame_ate_resposta": 49.95990000315942, "ms_serial": 6.595599988941103, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 39.8}
+{"estado": "1", "ms_frame_ate_resposta": 47.71250000339933, "ms_serial": 3.8687000051140785, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 50.3, "ms_inferencia": 40.0}
+{"estado": "0", "ms_frame_ate_resposta": 55.65630001365207, "ms_serial": 8.878499997081235, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 44.0}
+{"estado": "1", "ms_frame_ate_resposta": 69.52289998298511, "ms_serial": 6.62719999672845, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 20.4, "ms_inferencia": 58.6}
+{"estado": "2", "ms_frame_ate_resposta": 60.484399989945814, "ms_serial": 9.790799987968057, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 38.0, "ms_inferencia": 47.4}
+{"estado": "0", "ms_frame_ate_resposta": 63.93309999839403, "ms_serial": 8.96219999413006, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 51.6}
+{"estado": "1", "ms_frame_ate_resposta": 51.11850000685081, "ms_serial": 7.065300014801323, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 26.1, "ms_inferencia": 40.7}
+{"estado": "0", "ms_frame_ate_resposta": 55.110299988882616, "ms_serial": 14.212300011422485, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 38.0}
+{"estado": "1", "ms_frame_ate_resposta": 65.45910000568256, "ms_serial": 4.737200011732057, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 26.5, "ms_inferencia": 56.9}
+{"estado": "2", "ms_frame_ate_resposta": 49.724999989848584, "ms_serial": 6.194399989908561, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 45.6, "ms_inferencia": 40.0}
+{"estado": "0", "ms_frame_ate_resposta": 53.36979997809976, "ms_serial": 10.952599986921996, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 39.8}
+{"estado": "1", "ms_frame_ate_resposta": 50.2126999781467, "ms_serial": 3.866699989885092, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 2.1, "ms_inferencia": 43.1}
+{"estado": "2", "ms_frame_ate_resposta": 48.08509998838417, "ms_serial": 4.9331999907735735, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 11.5, "ms_inferencia": 39.8}
+{"estado": "0", "ms_frame_ate_resposta": 55.21809999481775, "ms_serial": 12.997699988773093, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 39.2}
+{"estado": "1", "ms_frame_ate_resposta": 57.358099991688505, "ms_serial": 5.150299984961748, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 46.6, "ms_inferencia": 47.8}
+{"estado": "0", "ms_frame_ate_resposta": 54.147400020156056, "ms_serial": 14.02339999913238, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 37.3}
+{"estado": "1", "ms_frame_ate_resposta": 44.29289998370223, "ms_serial": 4.947999987052754, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 48.8, "ms_inferencia": 36.1}
+{"estado": "0", "ms_frame_ate_resposta": 63.9544999867212, "ms_serial": 8.14449999597855, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 52.1}
+{"estado": "1", "ms_frame_ate_resposta": 57.395100011490285, "ms_serial": 6.046000024070963, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 5.2, "ms_inferencia": 47.6}
+{"estado": "0", "ms_frame_ate_resposta": 65.3015999996569, "ms_serial": 13.168100005714223, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 49.2}
+{"estado": "1", "ms_frame_ate_resposta": 42.89989999961108, "ms_serial": 6.01089998963289, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 137.7, "ms_inferencia": 33.7}
+{"estado": "0", "ms_frame_ate_resposta": 54.191000002902, "ms_serial": 8.462099998723716, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 42.6}
+{"estado": "1", "ms_frame_ate_resposta": 57.106299995211884, "ms_serial": 11.706599994795397, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 40.3, "ms_inferencia": 41.7}
+{"estado": "0", "ms_frame_ate_resposta": 47.91939997812733, "ms_serial": 4.573299986077473, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 40.0}
+{"estado": "1", "ms_frame_ate_resposta": 73.12659997842275, "ms_serial": 10.07049999316223, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 55.4, "ms_inferencia": 58.8}
+{"estado": "2", "ms_frame_ate_resposta": 54.36760000884533, "ms_serial": 5.6585000129416585, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 30.4, "ms_inferencia": 44.7}
+{"estado": "3", "ms_frame_ate_resposta": 92.99069998087361, "ms_serial": 11.905799998203292, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 253.8, "ms_inferencia": 62.8}
+{"estado": "0", "ms_frame_ate_resposta": 73.65999999456108, "ms_serial": 4.664500011131167, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 57.2}
+{"estado": "1", "ms_frame_ate_resposta": 58.359500020742416, "ms_serial": 11.076700000558048, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 25.8, "ms_inferencia": 43.5}
+{"estado": "0", "ms_frame_ate_resposta": 55.778700014343485, "ms_serial": 11.63809999707155, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 40.6}
+{"estado": "1", "ms_frame_ate_resposta": 82.66909999656491, "ms_serial": 13.58930001151748, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 30.7, "ms_inferencia": 64.2}
+{"estado": "2", "ms_frame_ate_resposta": 60.38169999374077, "ms_serial": 9.193599980790168, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 17.3, "ms_inferencia": 47.1}
+{"estado": "3", "ms_frame_ate_resposta": 60.094600019510835, "ms_serial": 15.479499998036772, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 41.2, "ms_inferencia": 40.3}
+{"estado": "0", "ms_frame_ate_resposta": 73.82680001319386, "ms_serial": 7.301000005099922, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 62.1}
+{"estado": "1", "ms_frame_ate_resposta": 53.98379999678582, "ms_serial": 8.608300006017089, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 11.0, "ms_inferencia": 41.7}
+{"estado": "0", "ms_frame_ate_resposta": 55.29019999084994, "ms_serial": 4.5513999939430505, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 46.9}
+{"estado": "1", "ms_frame_ate_resposta": 55.295900005148724, "ms_serial": 11.77569999708794, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 46.4, "ms_inferencia": 39.9}
+{"estado": "0", "ms_frame_ate_resposta": 57.59770001168363, "ms_serial": 12.088799994671717, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 42.4}
+{"estado": "1", "ms_frame_ate_resposta": 59.5000000030268, "ms_serial": 10.332000005291775, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 45.5, "ms_inferencia": 44.6}
+{"estado": "0", "ms_frame_ate_resposta": 55.53030001465231, "ms_serial": 6.812900013756007, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 45.5}
+{"estado": "0", "ms_frame_ate_resposta": 2371.467199991457, "ms_serial": 5.178099992917851, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 60.8}
+{"estado": "1", "ms_frame_ate_resposta": 50.07279998972081, "ms_serial": 6.041699991328642, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 32.5, "ms_inferencia": 40.1}
+{"estado": "0", "ms_frame_ate_resposta": 48.62480002338998, "ms_serial": 5.3422000200953335, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 40.2}
+{"estado": "1", "ms_frame_ate_resposta": 82.07810000749305, "ms_serial": 13.530700001865625, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 65.7, "ms_inferencia": 63.8}
+{"estado": "0", "ms_frame_ate_resposta": 70.3242999734357, "ms_serial": 7.273099996382371, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 59.1}
+{"estado": "1", "ms_frame_ate_resposta": 61.23580000712536, "ms_serial": 9.980500006349757, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 15.1, "ms_inferencia": 46.6}
+{"estado": "2", "ms_frame_ate_resposta": 62.75330000789836, "ms_serial": 15.037000004667789, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 43.1, "ms_inferencia": 43.7}
+{"estado": "3", "ms_frame_ate_resposta": 64.4488999969326, "ms_serial": 15.700799995101988, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 1.9, "ms_inferencia": 44.6}
+{"estado": "0", "ms_frame_ate_resposta": 56.20610000914894, "ms_serial": 9.415300010005012, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 43.3}
+{"estado": "0", "ms_frame_ate_resposta": 14049.959599999966, "ms_serial": 217.149500000005, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": null, "ms_inferencia": 215.0}
+{"estado": "1", "ms_frame_ate_resposta": 208.70979999995143, "ms_serial": 11.418699999921955, "resposta": "\u001b[0;32mI (203) esp_image: segment 4: paddr=0x00130018 vaddr=0x400d0018 size=0xdf390 (914320) map\u001b[0m", "ms_apos_limiar": 7.8, "ms_inferencia": 115.5}
+{"estado": "0", "ms_frame_ate_resposta": 312.03369999991537, "ms_serial": 193.41679999990902, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": null, "ms_inferencia": 112.1}
+{"estado": "1", "ms_frame_ate_resposta": 138.60380000005534, "ms_serial": 46.25060000000758, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": 48.8, "ms_inferencia": 87.1}
+{"estado": "2", "ms_frame_ate_resposta": 211.07480000000578, "ms_serial": 122.99159999997755, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": 13.9, "ms_inferencia": 82.9}
+{"estado": "3", "ms_frame_ate_resposta": 199.72949999998946, "ms_serial": 97.42740000001504, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": 9.5, "ms_inferencia": 83.2}
+{"estado": "0", "ms_frame_ate_resposta": 108.849599999985, "ms_serial": 7.988000000068496, "resposta": "Bin version(Wroom32):1.1.2", "ms_apos_limiar": null, "ms_inferencia": 81.3}
+{"estado": "0", "ms_frame_ate_resposta": 3497.4512000003415, "ms_serial": 37.95930000023873, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 253.6}
+{"estado": "1", "ms_frame_ate_resposta": 102.30550000005678, "ms_serial": 10.830599999735568, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 11.5, "ms_inferencia": 85.9}
+{"estado": "2", "ms_frame_ate_resposta": 100.33710000016072, "ms_serial": 8.974299999863433, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 96.3, "ms_inferencia": 83.2}
+{"estado": "3", "ms_frame_ate_resposta": 117.61980000028416, "ms_serial": 8.773300000029849, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 62.0, "ms_inferencia": 88.8}
+{"estado": "0", "ms_frame_ate_resposta": 96.9239999999445, "ms_serial": 7.378899999821442, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 82.7}
+{"estado": "1", "ms_frame_ate_resposta": 93.96830000014234, "ms_serial": 4.623799999990297, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 82.7, "ms_inferencia": 83.0}
+{"estado": "0", "ms_frame_ate_resposta": 102.6254999997036, "ms_serial": 10.105299999850104, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 85.6}
+{"estado": "1", "ms_frame_ate_resposta": 110.50879999993413, "ms_serial": 11.004800000137038, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 18.2, "ms_inferencia": 92.9}
+{"estado": "2", "ms_frame_ate_resposta": 115.50859999988461, "ms_serial": 14.557399999830523, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 7.1, "ms_inferencia": 94.6}
+{"estado": "0", "ms_frame_ate_resposta": 123.83959999988292, "ms_serial": 8.518600000115839, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 107.9}
+{"estado": "1", "ms_frame_ate_resposta": 106.17930000034903, "ms_serial": 7.601400000112335, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 8.2, "ms_inferencia": 91.6}
+{"estado": "2", "ms_frame_ate_resposta": 101.26350000018647, "ms_serial": 7.0328000001609325, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 89.3, "ms_inferencia": 87.8}
+{"estado": "0", "ms_frame_ate_resposta": 103.07319999992615, "ms_serial": 11.221700000078272, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 85.8}
+{"estado": "1", "ms_frame_ate_resposta": 108.83000000012544, "ms_serial": 4.288199999791686, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 5.8, "ms_inferencia": 97.3}
+{"estado": "2", "ms_frame_ate_resposta": 102.9302000001735, "ms_serial": 11.732400000255438, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 89.1, "ms_inferencia": 84.8}
+{"estado": "3", "ms_frame_ate_resposta": 118.04419999998572, "ms_serial": 15.232699999614852, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 34.9, "ms_inferencia": 83.2}
+{"estado": "0", "ms_frame_ate_resposta": 99.9775000000227, "ms_serial": 7.688700000016979, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 86.7}
+{"estado": "0", "ms_frame_ate_resposta": 2742.8416999996443, "ms_serial": 6.424100000003818, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 130.0}
+{"estado": "1", "ms_frame_ate_resposta": 104.63010000012218, "ms_serial": 11.335700000017823, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 5.5, "ms_inferencia": 87.3}
+{"estado": "2", "ms_frame_ate_resposta": 101.27669999974387, "ms_serial": 9.555900000123074, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 90.3, "ms_inferencia": 85.7}
+{"estado": "3", "ms_frame_ate_resposta": 133.3151000003454, "ms_serial": 12.049600000409555, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 6.6, "ms_inferencia": 113.5}
+{"estado": "0", "ms_frame_ate_resposta": 108.51679999996122, "ms_serial": 11.180200000126206, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 92.8}
+{"estado": "0", "ms_frame_ate_resposta": 2938.9001999998072, "ms_serial": 14.756000000033964, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 150.9}
+{"estado": "1", "ms_frame_ate_resposta": 101.20069999993575, "ms_serial": 7.325099999889062, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 1.0, "ms_inferencia": 88.0}
+{"estado": "0", "ms_frame_ate_resposta": 100.24010000006456, "ms_serial": 9.762799999862182, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 85.8}
+{"estado": "1", "ms_frame_ate_resposta": 103.73010000012073, "ms_serial": 10.088900000027934, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 41.5, "ms_inferencia": 87.4}
+{"estado": "0", "ms_frame_ate_resposta": 101.60559999985708, "ms_serial": 13.71919999974125, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 82.0}
+{"estado": "1", "ms_frame_ate_resposta": 97.08460000001651, "ms_serial": 8.919200000036653, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 79.8, "ms_inferencia": 82.2}
+{"estado": "2", "ms_frame_ate_resposta": 105.43909999978496, "ms_serial": 11.04959999975108, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 110.5, "ms_inferencia": 86.8}
+{"estado": "3", "ms_frame_ate_resposta": 140.65089999985503, "ms_serial": 11.724800000138202, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 99.7, "ms_inferencia": 120.5}
+{"estado": "0", "ms_frame_ate_resposta": 132.75599999997212, "ms_serial": 8.622400000149355, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 116.4}
+{"estado": "1", "ms_frame_ate_resposta": 136.39030000013008, "ms_serial": 7.300800000393792, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 98.9, "ms_inferencia": 121.3}
+{"estado": "0", "ms_frame_ate_resposta": 136.10010000002148, "ms_serial": 6.7644999999174615, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 120.7}
+{"estado": "1", "ms_frame_ate_resposta": 112.4600999996801, "ms_serial": 7.026399999631394, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 40.8, "ms_inferencia": 99.6}
+{"estado": "0", "ms_frame_ate_resposta": 234.23359999969762, "ms_serial": 14.522099999794591, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 210.5}
+{"estado": "0", "ms_frame_ate_resposta": 12660.8841999996, "ms_serial": 266.38289999937115, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": null, "ms_inferencia": 128.3}
+{"estado": "1", "ms_frame_ate_resposta": 427.73250000027474, "ms_serial": 320.72210000023915, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": 145.1, "ms_inferencia": 78.1}
+{"estado": "0", "ms_frame_ate_resposta": 194.2531999993662, "ms_serial": 4.1231999994124635, "resposta": "\u001b[0;32mI (101) boot: End of partition table\u001b[0m", "ms_apos_limiar": null, "ms_inferencia": 109.9}
+{"estado": "1", "ms_frame_ate_resposta": 111.41169999973499, "ms_serial": 10.160099999666272, "resposta": "Bin version(Wroom32):1.1.2", "ms_apos_limiar": 21.6, "ms_inferencia": 84.1}
+{"estado": "2", "ms_frame_ate_resposta": 127.76930000018183, "ms_serial": 34.52279999964958, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": 10.7, "ms_inferencia": 87.3}
+{"estado": "3", "ms_frame_ate_resposta": 130.40780000028462, "ms_serial": 19.800300000497373, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": 7.6, "ms_inferencia": 100.1}
+{"estado": "0", "ms_frame_ate_resposta": 140.3243000004295, "ms_serial": 4.041000000142958, "resposta": "\u001b[0;32mI (101) boot: End of partition table\u001b[0m", "ms_apos_limiar": null, "ms_inferencia": 83.5}
+{"estado": "1", "ms_frame_ate_resposta": 283.3909999999378, "ms_serial": 176.72289999973145, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": 32.6, "ms_inferencia": 100.0}
+{"estado": "0", "ms_frame_ate_resposta": 201.63030000003346, "ms_serial": 111.00679999981367, "resposta": "\u001b[0;32mI (524) esp_image: segment 5: paddr=0x0020f3b0 vaddr=0x4008d178 size=0x01f14 (  7956) load\u001b[0m", "ms_apos_limiar": null, "ms_inferencia": 84.5}
+{"estado": "0", "ms_frame_ate_resposta": 4550.799299999198, "ms_serial": 6.682200000796001, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 114.4}
+{"estado": "1", "ms_frame_ate_resposta": 48.63710000063293, "ms_serial": 4.0502000010747, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 39.7, "ms_inferencia": 40.9}
+{"estado": "0", "ms_frame_ate_resposta": 62.441599999147, "ms_serial": 14.070900000660913, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 45.4}
+{"estado": "1", "ms_frame_ate_resposta": 59.15850000019418, "ms_serial": 11.012200000550365, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 15.6, "ms_inferencia": 44.7}
+{"estado": "0", "ms_frame_ate_resposta": 54.231399997661356, "ms_serial": 7.1172999996633735, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 44.1}
+{"estado": "1", "ms_frame_ate_resposta": 57.79650000113179, "ms_serial": 11.109100003523054, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 3.7, "ms_inferencia": 43.1}
+{"estado": "2", "ms_frame_ate_resposta": 54.28580000079819, "ms_serial": 7.961499999510124, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 9.6, "ms_inferencia": 42.4}
+{"estado": "0", "ms_frame_ate_resposta": 55.82679999861284, "ms_serial": 8.250099999713711, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 44.6}
+{"estado": "1", "ms_frame_ate_resposta": 54.615900000499096, "ms_serial": 8.937200000218581, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 49.7, "ms_inferencia": 42.1}
+{"estado": "0", "ms_frame_ate_resposta": 51.33810000188532, "ms_serial": 5.996899999445304, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 42.5}
+{"estado": "1", "ms_frame_ate_resposta": 58.64549999751034, "ms_serial": 12.814399997296277, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 5.8, "ms_inferencia": 42.0}
+{"estado": "0", "ms_frame_ate_resposta": 53.51900000096066, "ms_serial": 9.97060000008787, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 40.7}
+{"estado": "1", "ms_frame_ate_resposta": 51.756000000750646, "ms_serial": 5.128199998580385, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 2.6, "ms_inferencia": 43.0}
+{"estado": "0", "ms_frame_ate_resposta": 53.798699998878874, "ms_serial": 5.296799998177448, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 45.8}
+{"estado": "1", "ms_frame_ate_resposta": 57.02749999909429, "ms_serial": 8.287500000733417, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 50.9, "ms_inferencia": 45.2}
+{"estado": "0", "ms_frame_ate_resposta": 52.78510000061942, "ms_serial": 8.341499997186475, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 41.6}
+{"estado": "1", "ms_frame_ate_resposta": 51.349900000786874, "ms_serial": 5.953100000624545, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 2.2, "ms_inferencia": 41.9}
+{"estado": "2", "ms_frame_ate_resposta": 53.452399999514455, "ms_serial": 10.771299999760231, "resposta": "Painel ALERTA: Fadiga Grave detectada!", "ms_apos_limiar": 27.8, "ms_inferencia": 39.3}
+{"estado": "3", "ms_frame_ate_resposta": 61.57829999938258, "ms_serial": 12.628000000404427, "resposta": "Painel PERIGO: Condutor dormindo ao volante!", "ms_apos_limiar": 4.0, "ms_inferencia": 41.7}
+{"estado": "0", "ms_frame_ate_resposta": 57.58599999899161, "ms_serial": 11.701999999786494, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 42.7}
+{"estado": "0", "ms_frame_ate_resposta": 1835.6831000019156, "ms_serial": 28.074300000298535, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 54.3}
+{"estado": "1", "ms_frame_ate_resposta": 50.61990000103833, "ms_serial": 9.162099999230122, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 3.1, "ms_inferencia": 37.7}
+{"estado": "0", "ms_frame_ate_resposta": 51.40230000324664, "ms_serial": 13.283600001159357, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 34.7}
+{"estado": "1", "ms_frame_ate_resposta": 47.64969999814639, "ms_serial": 7.442400001309579, "resposta": "Painel: Alerta de Fadiga Leve.", "ms_apos_limiar": 14.0, "ms_inferencia": 37.0}
+{"estado": "0", "ms_frame_ate_resposta": 46.051000001170905, "ms_serial": 6.936199999472592, "resposta": "Painel: Motorista Atento. LEDs normais.", "ms_apos_limiar": null, "ms_inferencia": 35.8}

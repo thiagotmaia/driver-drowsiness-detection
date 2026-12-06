@@ -1,0 +1,13 @@
+{
+ "comandos": 200,
+ "porta": "auto",
+ "baudrate": 115200,
+ "latencia_ms": {
+  "media": 10.006445499457186,
+  "mediana": 9.814699980779551,
+  "p95": 12.590300000738353,
+  "min": 7.432400016114116,
+  "max": 13.082899997243658
+ },
+ "observacao": "Do envio até a 1ª linha de resposta; não inclui o tempo físico de LED/buzzer."
+}
